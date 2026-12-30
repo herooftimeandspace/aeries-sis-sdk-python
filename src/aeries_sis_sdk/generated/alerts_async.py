@@ -17,7 +17,7 @@ class AlertsAsyncNamespace:
         """Store the parent client used to perform requests."""
         self._client = client
 
-    async def create_alerts(self, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None, json: Any = None) -> Any:
+    async def send(self, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None, json: Any = None) -> Any:
         """Call the Aeries `Alerts` endpoint.
 
         Security area: "Send Alerts" – Insert
@@ -27,4 +27,4 @@ class AlertsAsyncNamespace:
         params: dict[str, Any] = {}
         if extra_params:
             params.update(extra_params)
-        return await self._client._call_operation("alerts.create_alerts", path_params=path_params, params=params, json=json, headers=headers, database_year=database_year, timeout=timeout)
+        return await self._client._call_operation("alerts.send", path_params=path_params, params=params, json=json, headers=headers, database_year=database_year, timeout=timeout)
