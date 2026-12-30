@@ -1709,7 +1709,7 @@ class GradebookCreateUpdatingAssignmentScoresAssignmentsUniqueIdScoresResponse(A
     pass
 
 class AlertsCreateAlertsResponse(AeriesModel):
-    """Response model for `alerts.create_alerts`."""
+    """Response model for `alerts.send`."""
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="Aeries School Code")
     student_number: int | str | None = Field(default=None, alias="StudentNumber", description="Student Number. Used only to look up the StudentId when StudentId isn’t sent; it is not stored.")
     student_id: str | None = Field(default=None, alias="StudentId", description="Permanent ID")

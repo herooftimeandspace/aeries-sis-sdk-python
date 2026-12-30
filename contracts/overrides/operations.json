@@ -1,18 +1,8 @@
 {
-  "alerts.get_alerts": {
+  "alerts.create_alerts": {
     "operation_id": "alerts.send",
     "python_name": "send",
-    "side_effect": true,
-    "path_template": "/api/v5/SendAlert/{AlertName}",
-    "path_parameters": [
-      {
-        "name": "AlertName",
-        "python_name": "alert_name",
-        "location": "path",
-        "required": true,
-        "description": "The configured Aeries alert name."
-      }
-    ]
+    "side_effect": true
   },
   "pre_enrollment.pre_enroll_student": {
     "side_effect": true

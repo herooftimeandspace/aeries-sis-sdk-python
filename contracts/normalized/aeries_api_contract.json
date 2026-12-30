@@ -1,6 +1,6 @@
 {
   "api_version": "v5",
-  "generated_at": "2026-12-30T21:23:14+00:00",
+  "generated_at": "2026-12-30T22:31:41+00:00",
   "request_defaults": {
     "source_key": "building_request",
     "source_url": "https://support.aeries.com/support/solutions/articles/14000113681-aeries-api-building-a-request",
@@ -22,7 +22,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000077926-aeries-api-full-documentation",
       "article_title": "Aeries API Full Documentation",
       "fetched_at": null,
-      "content_hash": "7c48e8a4599f11f676537d99a5afa411b69b57c61a8728b30c83177b07efa009",
+      "content_hash": "085db35d1b7bd483b4d8ed6d0dad39fe249ee48d3a305be6a739a2bbdd6bd011",
       "raw_path": "contracts/raw/full_documentation.html"
     },
     {
@@ -31,7 +31,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113681-aeries-api-building-a-request",
       "article_title": "Aeries API - Building a Request",
       "fetched_at": null,
-      "content_hash": "201ae415c18a7c00982e12d3c9e97cec361b7c0cb96e8a5f6c3fdc3de89d172b",
+      "content_hash": "7bbc4517b6dbe97f5402dc25b840b0db6fcee3db5682a3279ee93cdf9c61a20f",
       "raw_path": "contracts/raw/building_request.html"
     },
     {
@@ -40,7 +40,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113682-aeries-api-school-related-end-points",
       "article_title": "Aeries API - School-related end points",
       "fetched_at": null,
-      "content_hash": "7d1b49011255ed91d2ab235379cceb9665f36c12d43e25e105a628d77a835460",
+      "content_hash": "18bf7ebfc6edb046c28aa80e2d4de5cfeeae3a1412c231f0e8e9c80b74941525",
       "raw_path": "contracts/raw/school_endpoints.html"
     },
     {
@@ -49,7 +49,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000120862-aeries-api-pre-enroll-students",
       "article_title": "Aeries API - Pre-Enroll Students",
       "fetched_at": null,
-      "content_hash": "aa0769f6dc0cd27e2e78fc99b78bf63672017d95648b77e8325a42ba113d2c8c",
+      "content_hash": "1f9cd51af45f0bf550d42107563e7de8bbe965b36835982395148e686eba1841",
       "raw_path": "contracts/raw/pre_enroll_students.html"
     },
     {
@@ -58,7 +58,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113683-aeries-api-student-related-end-points",
       "article_title": "Aeries API - Student-related end points",
       "fetched_at": null,
-      "content_hash": "989fcfa2dab0a684aa4e3e4bfd3b36c5e7c7537146e985893dcc0447b05b75d7",
+      "content_hash": "8bf4f20e2a5aa72d53ed85aa2dd3a50dc7be775aec244fa103bcee954c084e80",
       "raw_path": "contracts/raw/student_endpoints.html"
     },
     {
@@ -67,7 +67,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113685-aeries-api-student-grades-related-end-points",
       "article_title": "Aeries API - Student Grades-related end points",
       "fetched_at": null,
-      "content_hash": "be9db4caa18303a7a28c6f0cb16d03a6a2a3af718e78e4c21047a2c4abba1708",
+      "content_hash": "c2ba2503cfd1369812bf896af002430be91b719d470257ad1cf5d4ad05e10b1f",
       "raw_path": "contracts/raw/student_grades_endpoints.html"
     },
     {
@@ -76,7 +76,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113684-aeries-api-attendance-and-enrollment-related-end-points",
       "article_title": "Aeries API - Attendance and Enrollment-related end points",
       "fetched_at": null,
-      "content_hash": "a94d4585888e23884d7ea06d072933faffb3f6fbc8cf97df912f599b4feed5e9",
+      "content_hash": "34281f73e5e7d9cb842e053e363443e060e3700d3ec6d45126252589faa1aeb3",
       "raw_path": "contracts/raw/attendance_endpoints.html"
     },
     {
@@ -85,7 +85,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113687-aeries-api-staff-related-end-points",
       "article_title": "Aeries API - Staff-related end points",
       "fetched_at": null,
-      "content_hash": "f1a94334d89fea207f8733f93ec402ef3ba50212d33fc0ec3707b3e3a3f23e80",
+      "content_hash": "fe926ea8abc0e08d0c8bc0349ca83cc0816ebe21a613994586d1798b97657986",
       "raw_path": "contracts/raw/staff_endpoints.html"
     },
     {
@@ -94,7 +94,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113686-aeries-api-scheduling-related-end-points",
       "article_title": "Aeries API - Scheduling-related end points",
       "fetched_at": null,
-      "content_hash": "edbc72000fdc6caa9cebf71a9192959e508f1c269a40c57981a0dbfdadc21898",
+      "content_hash": "3eecf8c46169df27704d2151db83fdddeb53e065fd2e7689545d25dff7d8bcaf",
       "raw_path": "contracts/raw/scheduling_endpoints.html"
     },
     {
@@ -103,7 +103,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000113688-gradebook-related-end-points",
       "article_title": "Aeries API - Gradebook-related end points",
       "fetched_at": null,
-      "content_hash": "096594f0af2de73d3097af2d31979bb4893adbd77afb6408980312aadfe208c8",
+      "content_hash": "267238205bf3736f6185426799c369052bc7c48a605aca0aa8afd498e4ab3505",
       "raw_path": "contracts/raw/gradebook_endpoints.html"
     },
     {
@@ -112,7 +112,7 @@
       "url": "https://support.aeries.com/support/solutions/articles/14000129264-alerts",
       "article_title": "Alerts",
       "fetched_at": null,
-      "content_hash": "2d55479adfee0446dadb14bde891a116eb3411c336bc949b7ad496c5086cb6c1",
+      "content_hash": "0d6d1386f302f802f91afeded1b12dfc7c90ab9997a480791222f6a06cef5200",
       "raw_path": "contracts/raw/alerts_endpoints.html"
     }
   ],
@@ -14791,10 +14791,10 @@
       ]
     },
     {
-      "operation_id": "alerts.create_alerts",
+      "operation_id": "alerts.send",
       "category": "alerts",
       "section_title": "Alerts",
-      "python_name": "create_alerts",
+      "python_name": "send",
       "summary": null,
       "source_key": "alerts_endpoints",
       "source_url": "https://support.aeries.com/support/solutions/articles/14000129264-alerts",

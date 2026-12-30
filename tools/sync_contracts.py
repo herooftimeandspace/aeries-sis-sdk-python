@@ -424,6 +424,23 @@ def apply_overrides(operation: ContractOperation, overrides: dict[str, Any]) -> 
     return ContractOperation.model_validate(payload)
 
 
+def check_overrides_used(overrides: dict[str, Any], parsed_ids: set[str]) -> None:
+    """Fail when an override key matches no parsed operation.
+
+    Overrides are looked up by the parsed operation ID. When an upstream
+    article changes and the parser produces a different ID, the override would
+    otherwise be ignored without any signal.
+    """
+
+    stale = sorted(set(overrides) - parsed_ids)
+    if stale:
+        raise SystemExit(
+            "Overrides in contracts/overrides/operations.json match no parsed operation: "
+            + ", ".join(stale)
+            + ". Re-key them to the operation IDs the parser now produces."
+        )
+
+
 def category_for_operation(source_category: str, section_title: str, path_template: str) -> str:
     """Return the namespace category that should own one parsed operation."""
 
@@ -796,6 +813,7 @@ def build_contract() -> ContractDocument:
     overrides = load_json(OVERRIDES_PATH)
     document = ContractDocument()
     seen_operation_names: set[str] = set()
+    parsed_ids: set[str] = set()
     meta_source: ContractSource | None = None
     meta_html: str | None = None
     for source_payload in source_payloads:
@@ -867,10 +885,12 @@ def build_contract() -> ContractDocument:
                     errors=errors,
                     examples=examples,
                 )
+                parsed_ids.add(operation.operation_id)
                 operation = apply_overrides(operation, overrides)
                 if operation.operation_id in SKIPPED_OPERATION_IDS:
                     continue
                 document.operations.append(operation)
+    check_overrides_used(overrides, parsed_ids)
     if meta_source is not None and meta_html is not None:
         document.request_defaults = build_request_defaults(meta_source, meta_html)
     add_manual_operations(document)

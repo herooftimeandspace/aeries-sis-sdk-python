@@ -162,5 +162,5 @@ OPERATION_INVENTORY = {
     "gradebook.get_assignment_scores_assignments_unique_id_scores_student_id": "/api/v5/gradebooks/assignments/{UniqueID}/scores/{StudentID}",
     "gradebook.create_updating_assignment_scores": "/api/v5/gradebooks/{GradebookNumber}/assignments/{AssignmentNumber}/Scores",
     "gradebook.create_updating_assignment_scores_assignments_unique_id_scores": "/api/v5/gradebooks/assignments/{UniqueID}/Scores",
-    "alerts.create_alerts": "/api/v5/SendAlert",
+    "alerts.send": "/api/v5/SendAlert",
 }

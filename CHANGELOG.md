@@ -11,6 +11,11 @@
   `DeprecationWarning` and forward to `grades.update_grades` and
   `students.update_test_scores`, which send the documented POST request. The
   old names will be removed in a future release.
+- Name the alert operation `alerts.send` (`POST /api/v5/SendAlert`, with the
+  alert in the JSON body) instead of `alerts.create_alerts`. Its override was
+  keyed on an operation ID the parser no longer produced, so it was ignored.
+  `make sync-contracts` now fails when an override matches no parsed
+  operation.
 
 - Fix two failing GitHub Actions workflows: the live workflow gated its job on
   the `secrets` context, which is unavailable in a job-level `if` and made the
