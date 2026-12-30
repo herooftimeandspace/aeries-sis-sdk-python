@@ -63,6 +63,7 @@ class SchoolsNamespace:
 
         Notes:
         - The code set for all field objects whose name ends in "Code" can be looked up using this API End Point.
+        - Inactive codes are included; check the Status field. For Programs (PGM/CD), the codes 144 (Special Education), 181 (NSLP Free), and 182 (NSLP Reduced) are added if the district has not defined them.
 
         """
         path_params: dict[str, Any] = {"Table": table, "Field": field}
@@ -93,7 +94,7 @@ class SchoolsNamespace:
         Security area: None Required (certificate in request is still required though)
 
         Notes:
-        - If School Code is not passed, all schools for the current district will be returned.
+        - If School Code is not passed, all schools for the current district will be returned, including inactive schools and the district-level record (school 0) if one exists.
 
         """
         path_params: dict[str, Any] = {"SchoolCode": school_code}
@@ -109,6 +110,7 @@ class SchoolsNamespace:
 
         Notes:
         - This information is already available on each school returned from the "School Information" end point.
+        - An unknown School Code returns an empty list rather than an error.
 
         """
         path_params: dict[str, Any] = {"SchoolCode": school_code}

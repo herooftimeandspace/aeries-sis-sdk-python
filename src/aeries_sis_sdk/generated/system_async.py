@@ -20,7 +20,7 @@ class SystemAsyncNamespace:
     async def get_aeries_installation_information(self, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None) -> Any:
         """Call the Aeries `Aeries Installation Information` endpoint.
 
-        Security area: None required
+        Security area: None required. This end point does not require an API certificate.
 
         """
         path_params: dict[str, Any] = {}

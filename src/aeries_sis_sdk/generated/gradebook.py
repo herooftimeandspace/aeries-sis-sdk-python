@@ -24,6 +24,8 @@ class GradebookNamespace:
 
         Notes:
         - This end point returns an “ArrayOfAssignment” container of “Assignment” objects similar to the regular Assignment Information end point; however, it contains only those records which were added by the current Insert request. The result is an array because the new Assignment will be added in all Linked Gradebooks if the CreateInLinkedGradebooksToo option is set to “true” or omitted (defaults to “true”). Linked Gradebooks are all a teacher’s Gradebooks in the same school code with equal, nonzero values for “LinkedGroup” (see the Gradebook Information end point)
+        - A successful request returns HTTP 201 Created. The new Assignment Number is the next number available across all linked gradebooks.
+        - Important: New assignments are always created hidden from parents and students (VisibleToParents and ScoresVisibleToParents are set to false). This can’t be changed through the API; the teacher can change it in the Gradebook.
 
         """
         path_params: dict[str, Any] = {"GradebookNumber": gradebook_number}
@@ -41,6 +43,7 @@ class GradebookNamespace:
         - This end point returns an “ArrayOfAssignmentScore” container of “AssignmentScore” objects similar to the regular Assignment Scores end point. Regardless of how many scores are updated, all scores for the selected assignment will be returned after the update is completed.
         - For Standards-based grades, the list of standards and the "Academic Benchmark Id" are available through the Assignment Information API.
         - For Rubric-based grades, send the numeric Rubric value for Number Correct.
+        - Students who are not in the gradebook are skipped without an error; the request still returns HTTP 200.
 
         """
         path_params: dict[str, Any] = {"GradebookNumber": gradebook_number, "AssignmentNumber": assignment_number}
@@ -58,6 +61,7 @@ class GradebookNamespace:
         - This end point returns an “ArrayOfAssignmentScore” container of “AssignmentScore” objects similar to the regular Assignment Scores end point. Regardless of how many scores are updated, all scores for the selected assignment will be returned after the update is completed.
         - For Standards-based grades, the list of standards and the "Academic Benchmark Id" are available through the Assignment Information API.
         - For Rubric-based grades, send the numeric Rubric value for Number Correct.
+        - Students who are not in the gradebook are skipped without an error; the request still returns HTTP 200.
 
         """
         path_params: dict[str, Any] = {"UniqueID": unique_id}
@@ -198,7 +202,23 @@ class GradebookNamespace:
             params.update(extra_params)
         return self._client._call_operation("gradebook.get_gradebook_information_schools_school_code_sections_section_number_gradebooks", path_params=path_params, params=params, headers=headers, database_year=database_year, timeout=timeout)
 
-    def get_gradebook_student_information(self, gradebook_number: str | int, gradebook_term: str | int, student_id: str | int, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None) -> Any:
+    def get_gradebook_student_information(self, gradebook_number: str | int, gradebook_term: str | int, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None) -> Any:
+        """Call the Aeries `Gradebook Student Information ↑` endpoint.
+
+        Security area: "Gradebook Data"
+
+        Notes:
+        - A method of retrieving students for ALL gradebooks for a school or district is not possible. It is recommended that this API be called on the fly when needed by your system.
+        - Also not available at this time is the ability to request a set of gradebooks for a specific student. This will be available in a future enhancement.
+
+        """
+        path_params: dict[str, Any] = {"GradebookNumber": gradebook_number, "GradebookTerm": gradebook_term}
+        params: dict[str, Any] = {}
+        if extra_params:
+            params.update(extra_params)
+        return self._client._call_operation("gradebook.get_gradebook_student_information", path_params=path_params, params=params, headers=headers, database_year=database_year, timeout=timeout)
+
+    def get_gradebook_student_information_student_id(self, gradebook_number: str | int, gradebook_term: str | int, student_id: str | int, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None) -> Any:
         """Call the Aeries `Gradebook Student Information ↑` endpoint.
 
         Security area: "Gradebook Data"
@@ -212,7 +232,7 @@ class GradebookNamespace:
         params: dict[str, Any] = {}
         if extra_params:
             params.update(extra_params)
-        return self._client._call_operation("gradebook.get_gradebook_student_information", path_params=path_params, params=params, headers=headers, database_year=database_year, timeout=timeout)
+        return self._client._call_operation("gradebook.get_gradebook_student_information_student_id", path_params=path_params, params=params, headers=headers, database_year=database_year, timeout=timeout)
 
     def update_updating_assignment_information(self, gradebook_number: str | int, assignment_number: str | int, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None, json: Any = None) -> Any:
         """Call the Aeries `Updating Assignment Information ↑` endpoint.
@@ -221,6 +241,8 @@ class GradebookNamespace:
 
         Notes:
         - This end point returns an “ArrayOfAssignment” container of “Assignment” objects similar to the regular Assignment Information end point; however, it contains only those records which were updated by the current Update request. The result is an array because the Assignment with the same Assignment Number will be updated in all Linked Gradebooks if the UpdateLinkedGradebooksToo option is set to “true” or omitted (defaults to “true”). Linked Gradebooks are all a teacher’s Gradebooks in the same school code with equal, nonzero values for “LinkedGroup” (see the Gradebook Information end point)
+        - If PointsPossible or NumberCorrectPossible changes, existing student scores for the assignment are rescaled to match.
+        - Fields sent as null are left unchanged. A blank Description or ExternalID is ignored, so ExternalID can’t be cleared through the API.
 
         """
         path_params: dict[str, Any] = {"GradebookNumber": gradebook_number, "AssignmentNumber": assignment_number}
@@ -236,6 +258,8 @@ class GradebookNamespace:
 
         Notes:
         - This end point returns an “ArrayOfAssignment” container of “Assignment” objects similar to the regular Assignment Information end point; however, it contains only those records which were updated by the current Update request. The result is an array because the Assignment with the same Assignment Number will be updated in all Linked Gradebooks if the UpdateLinkedGradebooksToo option is set to “true” or omitted (defaults to “true”). Linked Gradebooks are all a teacher’s Gradebooks in the same school code with equal, nonzero values for “LinkedGroup” (see the Gradebook Information end point)
+        - If PointsPossible or NumberCorrectPossible changes, existing student scores for the assignment are rescaled to match.
+        - Fields sent as null are left unchanged. A blank Description or ExternalID is ignored, so ExternalID can’t be cleared through the API.
 
         """
         path_params: dict[str, Any] = {"UniqueID": unique_id}

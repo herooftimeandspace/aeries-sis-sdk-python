@@ -25,6 +25,15 @@ replace it.
 """
 '''
 
+# Method names removed from the 0.2.0 surface, kept for one release as aliases.
+# Each maps a category to (old name, corrected operation id). Both old names
+# sent GET to endpoints that Aeries documents only as POST, because the
+# upstream capture they came from gave no verb.
+DEPRECATED_ALIASES: dict[str, list[tuple[str, str]]] = {
+    "grades": [("get_student_grades", "grades.update_grades")],
+    "students": [("get_update_test_scores", "students.update_test_scores")],
+}
+
 
 def load_contract() -> ContractDocument:
     """Load the normalized contract used for code generation."""
@@ -91,7 +100,14 @@ def signature_for_operation(
 
     signature_parts = ["self"]
     param_mapping: dict[str, str] = {}
-    for parameter in operation.path_parameters + operation.query_parameters:
+    rendered_query_parameters = [
+        parameter for parameter in operation.query_parameters if parameter.name != "DatabaseYear"
+    ]
+    seen_python_names: set[str] = set()
+    for parameter in operation.path_parameters + rendered_query_parameters:
+        if parameter.python_name in seen_python_names:
+            continue
+        seen_python_names.add(parameter.python_name)
         annotation = "str | int | None" if not parameter.required else "str | int"
         default = " = None" if not parameter.required else ""
         signature_parts.append(f"{parameter.python_name}: {annotation}{default}")
@@ -118,10 +134,13 @@ def render_method(operation: ContractOperation, *, async_mode: bool) -> str:
     path_params = {
         parameter.name: param_mapping[parameter.name]
         for parameter in operation.path_parameters
+        if parameter.name in param_mapping
     }
     query_params = {
         parameter.name: param_mapping[parameter.name]
         for parameter in operation.query_parameters
+        if parameter.name != "DatabaseYear"
+        if parameter.name in param_mapping
     }
     await_keyword = "await " if async_mode else ""
     path_params_literal = ", ".join(
@@ -162,6 +181,37 @@ def render_method(operation: ContractOperation, *, async_mode: bool) -> str:
     return "\n".join(lines)
 
 
+def render_deprecated_alias(
+    old_name: str, target: ContractOperation, *, async_mode: bool
+) -> str:
+    """Render a deprecated alias that warns and forwards to its target method."""
+
+    signature, param_mapping = signature_for_operation(target, async_mode=async_mode)
+    forwarded = [f"{name}={name}" for name in param_mapping.values()]
+    forwarded += [
+        "headers=headers",
+        "database_year=database_year",
+        "timeout=timeout",
+        "extra_params=extra_params",
+    ]
+    if "json: Any" in signature:
+        forwarded.append("json=json")
+    await_keyword = "await " if async_mode else ""
+    message = (
+        f"{old_name} is deprecated and will be removed in a future release; "
+        f"use {target.python_name}, which sends the documented POST request."
+    )
+    return "\n".join(
+        [
+            f"    {'async ' if async_mode else ''}def {old_name}({signature}) -> Any:",
+            f'        """Deprecated alias for `{target.python_name}`."""',
+            "",
+            f'        warnings.warn("{message}", DeprecationWarning, stacklevel=2)',
+            f"        return {await_keyword}self.{target.python_name}({', '.join(forwarded)})",
+        ]
+    )
+
+
 def render_namespace(
     category: str, operations: list[ContractOperation], *, async_mode: bool
 ) -> str:
@@ -176,6 +226,9 @@ def render_namespace(
         "from typing import Any",
         "",
     ]
+    aliases = DEPRECATED_ALIASES.get(category, [])
+    if aliases:
+        lines.insert(lines.index("from typing import Any"), "import warnings")
     lines.append(f"class {class_name}:")
     lines.append(f'    """Generated namespace for the `{category}` Aeries API group."""')
     lines.append("")
@@ -185,6 +238,16 @@ def render_namespace(
     lines.append("")
     for operation in operations:
         lines.append(render_method(operation, async_mode=async_mode))
+        lines.append("")
+    by_id = {operation.operation_id: operation for operation in operations}
+    names = {operation.python_name for operation in operations}
+    for old_name, target_id in aliases:
+        if target_id not in by_id or old_name in names:
+            raise SystemExit(
+                f"Deprecated alias {category}.{old_name} needs target {target_id} "
+                "and must not shadow a generated method."
+            )
+        lines.append(render_deprecated_alias(old_name, by_id[target_id], async_mode=async_mode))
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
