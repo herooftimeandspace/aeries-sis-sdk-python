@@ -7,6 +7,7 @@ replace it.
 
 from __future__ import annotations
 
+from typing import Any
 
 from pydantic import Field
 
@@ -15,8 +16,8 @@ from ..models import AeriesModel
 class SchoolsGetAeriesInstallationInformationResponse(AeriesModel):
     """Response model for `system.get_aeries_installation_information`."""
     aeries_version: int | str | None = Field(default=None, alias="AeriesVersion", description="Current Aeries Version Number")
-    database_year: str | None = Field(default=None, alias="DatabaseYear", description="The 9-character year based on the current database connection for the API. By default, this is the default year of the default database group. If a valid DatabaseYear was passed in the query string of the API request, then that will be reflected in this property")
-    available_database_years: str | None = Field(default=None, alias="AvailableDatabaseYears", description="A list of available years. This comes from the Year elements under the default database group in the AeriesNetConnections config.")
+    database_year: str | None = Field(default=None, alias="DatabaseYear", description="The 9-character year based on the current database connection for the API. By default, this is the default year of the default database group. If a valid DatabaseYear was passed in the query string of the API request, then that will be reflected in this property. If the DatabaseYear does not match a year in the default database group, the request fails with HTTP 500 “No Database Connection.” If the request is made from a logged-in Aeries session, this is that session’s current year and the DatabaseYear query string is ignored.")
+    available_database_years: str | None = Field(default=None, alias="AvailableDatabaseYears", description="A list of available years. This comes from the Year elements under the default database group in the AeriesNetConnections config (or, if the request is made from a logged-in Aeries session, the current database group).")
     local_time_zone_name: str | None = Field(default=None, alias="LocalTimeZoneName", description="From the hosting server")
     current_date_time: str | None = Field(default=None, alias="CurrentDateTime", description="From the hosting server")
 
@@ -39,7 +40,7 @@ class SchoolsGetSchoolInformationResponse(AeriesModel):
     principal_email_address: str | None = Field(default=None, alias="PrincipalEmailAddress", description="The email address of the school principal")
     principal_name: str | None = Field(default=None, alias="PrincipalName", description="The name of the school principal")
     schedule_basis: str | None = Field(default=None, alias="ScheduleBasis", description="Indicates whether the school schedule is based on Semester or Trimester")
-    schedule_type: str | None = Field(default=None, alias="ScheduleType", description="Indicates the schedule type of the school. Return value will be Elementary, ElementaryAndMasterSchedule, MasterSchedule or Flex")
+    schedule_type: str | None = Field(default=None, alias="ScheduleType", description="Indicates the schedule type of the school. Return value will be Elementary, ElementaryAndMasterSchedule, MasterSchedule or Flexible If the value is not recognized, “Unknown” is returned.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The numeric Aeries school code")
     session_type: int | str | None = Field(default=None, alias="SessionType", description="Indicates whether the school code represents a Regular, Summer, or Intersession school")
     state_county_id: int | str | None = Field(default=None, alias="StateCountyID", description="The 2-digit county part of the school’s county-district-school (CDS) code")
@@ -53,23 +54,33 @@ class SchoolsGetSchoolInformationResponse(AeriesModel):
     federal_information_processing_standards_code: int | str | None = Field(default=None, alias="FederalInformationProcessingStandardsCode", description="Federal Information Processing Standards")
     quality_rating_and_improvement_system_participation_code: int | str | None = Field(default=None, alias="QualityRatingAndImprovementSystemParticipationCode", description="Quality Rating And Improvement System Participation Code")
     accreditation_status_code: int | str | None = Field(default=None, alias="AccreditationStatusCode", description="Accreditation Status")
-    school_website: str | None = Field(default=None, alias="School Website", description="School Website")
+    school_website: str | None = Field(default=None, alias="SchoolWebsite", description="School Website")
     organization_category_code: int | str | None = Field(default=None, alias="OrganizationCategoryCode", description="Organization Category")
     school_category_code: int | str | None = Field(default=None, alias="SchoolCategoryCode", description="School Category")
     local_education_agency_type_code: int | str | None = Field(default=None, alias="LocalEducationAgencyTypeCode", description="Local Education Agency Type")
     title_i_part_a_code: int | str | None = Field(default=None, alias="TitleIPartACode", description="Title I Part A")
     nslp_status_code: int | str | None = Field(default=None, alias="NSLPStatusCode", description="NSLP Status")
-    nces_school_iid: str | None = Field(default=None, alias="NCESSchoolIID", description="NCES School IID")
+    nces_school_id: str | None = Field(default=None, alias="NCESSchoolID", description="NCES School ID")
+    college_board_school_code: int | str | None = Field(default=None, alias="CollegeBoardSchoolCode", description="College Board school code")
+    campus_enrollment_type_code: int | str | None = Field(default=None, alias="CampusEnrollmentTypeCode", description="Campus enrollment type")
+    pre_k_school_type_code: int | str | None = Field(default=None, alias="PreKSchoolTypeCode", description="PreK school type")
+    early_college_high_school_indicator: bool | None = Field(default=None, alias="EarlyCollegeHighSchoolIndicator", description="True if the school is an early college high school")
+    science_technology_engineering_and_mathematics_indicator: bool | None = Field(default=None, alias="ScienceTechnologyEngineeringAndMathematicsIndicator", description="True if the school is a STEM school")
+    pathways_in_technology_indicator: bool | None = Field(default=None, alias="PathwaysInTechnologyIndicator", description="True if the school is a Pathways in Technology (P-TECH) school")
+    short_name: str | None = Field(default=None, alias="ShortName", description="The school’s short name")
+    using_section_staff_in_master_schedule: bool | None = Field(default=None, alias="UsingSectionStaffInMasterSchedule", description="True if the school uses Section Staff in the Master Schedule")
+    using_section_staff_in_scheduling: bool | None = Field(default=None, alias="UsingSectionStaffInScheduling", description="True if the school uses Section Staff in the Scheduling Master Schedule")
+    terms: str | None = Field(default=None, alias="Terms", description="The school’s terms. Each term has the same fields as the School Terms end point.")
 
 class SchoolsGetSchoolTermsResponse(AeriesModel):
     """Response model for `schools.get_school_terms`."""
     end_date: str | None = Field(default=None, alias="EndDate", description="End date of the term")
     start_date: str | None = Field(default=None, alias="StartDate", description="Start date of the term")
     term_code: int | str | None = Field(default=None, alias="TermCode", description="Code value of the term")
-    term_description: str | None = Field(default=None, alias="TermDescription", description="Description of the term")
+    term_description: int | str | None = Field(default=None, alias="TermDescription", description="Description of the term, based on the term code (for example, “1st Quarter”)")
     first_half_end_date: str | None = Field(default=None, alias="FirstHalfEndDate", description="First Half End Date for Hexamesters")
     second_half_start_date: str | None = Field(default=None, alias="SecondHalfStartDate", description="Second Half Start Date for Hexamesters")
-    track_terms: str | None = Field(default=None, alias="TrackTerms", description="The Term which applies to the Track Calendar")
+    track_terms: str | None = Field(default=None, alias="TrackTerms", description="For multi-track schools, the term dates for each track: TrackNumber, TrackCode (A–Z), StartDate (TRM.D1x), and EndDate (TRM.D2x). Empty if the school has no tracks.")
 
 class SchoolsGetSchoolCalendarResponse(AeriesModel):
     """Response model for `schools.get_school_calendar`."""
@@ -89,17 +100,17 @@ class SchoolsGetSchoolCalendarResponse(AeriesModel):
 
 class SchoolsGetBellScheduleResponse(AeriesModel):
     """Response model for `schools.get_bell_schedule`."""
-    calendar_day_number: int | str | None = Field(default=None, alias="CalendarDayNumber", description="The day number from the school’s calendar")
+    calendar_date: str | None = Field(default=None, alias="CalendarDate", description="The calendar date this bell schedule applies to (the bell schedule’s calendar day number converted to a date). Null for the default schedule when the full bell schedule is requested. When a date is requested at a school that does not use flexible scheduling, it is that date, even if the default schedule is used.")
     end_time: str | None = Field(default=None, alias="EndTime", description="The time this class period ends according to the bell schedule. Value is a datetime format, but only the time part is relevant.")
-    period: str | None = Field(default=None, alias="Period", description="The class period (0-9)")
+    period: str | None = Field(default=None, alias="Period", description="The class period, as text. For Flex schools, this is the flex period’s short title.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
     start_time: str | None = Field(default=None, alias="StartTime", description="The time this class period starts according to the bell schedule. Value is a datetime format, but only the time part is relevant.")
 
 class SchoolsGetBellScheduleDateDateResponse(AeriesModel):
     """Response model for `schools.get_bell_schedule_date_date`."""
-    calendar_day_number: int | str | None = Field(default=None, alias="CalendarDayNumber", description="The day number from the school’s calendar")
+    calendar_date: str | None = Field(default=None, alias="CalendarDate", description="The calendar date this bell schedule applies to (the bell schedule’s calendar day number converted to a date). Null for the default schedule when the full bell schedule is requested. When a date is requested at a school that does not use flexible scheduling, it is that date, even if the default schedule is used.")
     end_time: str | None = Field(default=None, alias="EndTime", description="The time this class period ends according to the bell schedule. Value is a datetime format, but only the time part is relevant.")
-    period: str | None = Field(default=None, alias="Period", description="The class period (0-9)")
+    period: str | None = Field(default=None, alias="Period", description="The class period, as text. For Flex schools, this is the flex period’s short title.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
     start_time: str | None = Field(default=None, alias="StartTime", description="The time this class period starts according to the bell schedule. Value is a datetime format, but only the time part is relevant.")
 
@@ -150,6 +161,10 @@ class PreEnrollmentPreEnrollStudentResponse(AeriesModel):
     """Response model for `pre_enrollment.pre_enroll_student`."""
     pass
 
+class PreEnrollmentPreEnrollStudentToAChosenSchoolResponse(AeriesModel):
+    """Response model for `pre_enrollment.pre_enroll_student_to_a_chosen_school`."""
+    pass
+
 class PreEnrollmentPreEnrollInactiveStudentResponse(AeriesModel):
     """Response model for `pre_enrollment.pre_enroll_inactive_student`."""
     pass
@@ -170,7 +185,7 @@ class StudentsGetStudentInformationResponse(AeriesModel):
     family_key: str | None = Field(default=None, alias="FamilyKey", description="Numeric. Students with the same nonzero Family Key are considered “siblings” in Aeries.")
     first_name: str | None = Field(default=None, alias="FirstName", description="Student’s legal first name")
     first_name_alias: str | None = Field(default=None, alias="FirstNameAlias", description="Student’s first name alias")
-    grade: str | None = Field(default=None, alias="Grade", description="0-18 Student’s grade level")
+    grade: str | None = Field(default=None, alias="Grade", description="Student’s grade level (-2 to 18)")
     high_scheduling_period: str | None = Field(default=None, alias="HighSchedulingPeriod", description="0-9 Highest scheduling period")
     home_language_code: int | str | None = Field(default=None, alias="HomeLanguageCode", description="The student’s primary language for purposes of English Learner classification")
     home_phone: int | str | None = Field(default=None, alias="HomePhone", description="Student’s home phone number")
@@ -208,7 +223,7 @@ class StudentsGetStudentInformationResponse(AeriesModel):
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="Aeries school code")
     school_enter_date: str | None = Field(default=None, alias="SchoolEnterDate", description="Date student first entered this school")
     school_leave_date: str | None = Field(default=None, alias="SchoolLeaveDate", description="Date student left this school")
-    gender: int | str | None = Field(default=None, alias="Gender", description="Student'sg ender (May be M or F or another coded value for non-binary gender identifications)")
+    gender: int | str | None = Field(default=None, alias="Gender", description="Student’s gender (May be M or F or another coded value for non-binary gender identifications)")
     state_student_id: str | None = Field(default=None, alias="StateStudentID", description="Statewide Student ID")
     student_email_address: str | None = Field(default=None, alias="StudentEmailAddress", description="Student’s email address")
     student_mobile_phone: int | str | None = Field(default=None, alias="StudentMobilePhone", description="Mobile phone number")
@@ -227,6 +242,15 @@ class StudentsGetStudentInformationResponse(AeriesModel):
     user_code7: int | str | None = Field(default=None, alias="UserCode7", description="User-defined code 7")
     user_code8: int | str | None = Field(default=None, alias="UserCode8", description="User-defined code 8")
     user_code9: int | str | None = Field(default=None, alias="UserCode9", description="User-defined code 9")
+    health_problem: str | None = Field(default=None, alias="HealthProblem", description="Health problems noted for the student. Returned only if the vendor has Read permission on the “Student Health Notes” security area; otherwise the HealthProblem property is left out of the response.")
+    name_suffix: str | None = Field(default=None, alias="NameSuffix", description="The student’s name suffix (for example, Jr. or III)")
+    grade_level_short_description: int | str | None = Field(default=None, alias="GradeLevelShortDescription", description="Short description of the student’s grade level from the district’s grade codes (for example, “K”). If no code is defined, the grade number is returned.")
+    grade_level_long_description: int | str | None = Field(default=None, alias="GradeLevelLongDescription", description="Long description of the student’s grade level from the district’s grade codes. If no code is defined, “Grade” followed by the grade number is returned.")
+    next_grade: str | None = Field(default=None, alias="NextGrade", description="The student’s grade level for next school year")
+    next_grade_level_short_description: str | None = Field(default=None, alias="NextGradeLevelShortDescription", description="Short description of next year’s grade level")
+    next_grade_level_long_description: str | None = Field(default=None, alias="NextGradeLevelLongDescription", description="Long description of next year’s grade level")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The school the student will attend next school year")
+    records_release_code: int | str | None = Field(default=None, alias="RecordsReleaseCode", description="The student’s records release (do not release) code")
 
 class StudentsGetStudentInformationGradeGradeLevelResponse(AeriesModel):
     """Response model for `students.get_student_information_grade_grade_level`."""
@@ -244,7 +268,7 @@ class StudentsGetStudentInformationGradeGradeLevelResponse(AeriesModel):
     family_key: str | None = Field(default=None, alias="FamilyKey", description="Numeric. Students with the same nonzero Family Key are considered “siblings” in Aeries.")
     first_name: str | None = Field(default=None, alias="FirstName", description="Student’s legal first name")
     first_name_alias: str | None = Field(default=None, alias="FirstNameAlias", description="Student’s first name alias")
-    grade: str | None = Field(default=None, alias="Grade", description="0-18 Student’s grade level")
+    grade: str | None = Field(default=None, alias="Grade", description="Student’s grade level (-2 to 18)")
     high_scheduling_period: str | None = Field(default=None, alias="HighSchedulingPeriod", description="0-9 Highest scheduling period")
     home_language_code: int | str | None = Field(default=None, alias="HomeLanguageCode", description="The student’s primary language for purposes of English Learner classification")
     home_phone: int | str | None = Field(default=None, alias="HomePhone", description="Student’s home phone number")
@@ -282,7 +306,7 @@ class StudentsGetStudentInformationGradeGradeLevelResponse(AeriesModel):
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="Aeries school code")
     school_enter_date: str | None = Field(default=None, alias="SchoolEnterDate", description="Date student first entered this school")
     school_leave_date: str | None = Field(default=None, alias="SchoolLeaveDate", description="Date student left this school")
-    gender: int | str | None = Field(default=None, alias="Gender", description="Student'sg ender (May be M or F or another coded value for non-binary gender identifications)")
+    gender: int | str | None = Field(default=None, alias="Gender", description="Student’s gender (May be M or F or another coded value for non-binary gender identifications)")
     state_student_id: str | None = Field(default=None, alias="StateStudentID", description="Statewide Student ID")
     student_email_address: str | None = Field(default=None, alias="StudentEmailAddress", description="Student’s email address")
     student_mobile_phone: int | str | None = Field(default=None, alias="StudentMobilePhone", description="Mobile phone number")
@@ -301,6 +325,15 @@ class StudentsGetStudentInformationGradeGradeLevelResponse(AeriesModel):
     user_code7: int | str | None = Field(default=None, alias="UserCode7", description="User-defined code 7")
     user_code8: int | str | None = Field(default=None, alias="UserCode8", description="User-defined code 8")
     user_code9: int | str | None = Field(default=None, alias="UserCode9", description="User-defined code 9")
+    health_problem: str | None = Field(default=None, alias="HealthProblem", description="Health problems noted for the student. Returned only if the vendor has Read permission on the “Student Health Notes” security area; otherwise the HealthProblem property is left out of the response.")
+    name_suffix: str | None = Field(default=None, alias="NameSuffix", description="The student’s name suffix (for example, Jr. or III)")
+    grade_level_short_description: int | str | None = Field(default=None, alias="GradeLevelShortDescription", description="Short description of the student’s grade level from the district’s grade codes (for example, “K”). If no code is defined, the grade number is returned.")
+    grade_level_long_description: int | str | None = Field(default=None, alias="GradeLevelLongDescription", description="Long description of the student’s grade level from the district’s grade codes. If no code is defined, “Grade” followed by the grade number is returned.")
+    next_grade: str | None = Field(default=None, alias="NextGrade", description="The student’s grade level for next school year")
+    next_grade_level_short_description: str | None = Field(default=None, alias="NextGradeLevelShortDescription", description="Short description of next year’s grade level")
+    next_grade_level_long_description: str | None = Field(default=None, alias="NextGradeLevelLongDescription", description="Long description of next year’s grade level")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The school the student will attend next school year")
+    records_release_code: int | str | None = Field(default=None, alias="RecordsReleaseCode", description="The student’s records release (do not release) code")
 
 class StudentsGetStudentInformationSnStudentNumberResponse(AeriesModel):
     """Response model for `students.get_student_information_sn_student_number`."""
@@ -318,7 +351,7 @@ class StudentsGetStudentInformationSnStudentNumberResponse(AeriesModel):
     family_key: str | None = Field(default=None, alias="FamilyKey", description="Numeric. Students with the same nonzero Family Key are considered “siblings” in Aeries.")
     first_name: str | None = Field(default=None, alias="FirstName", description="Student’s legal first name")
     first_name_alias: str | None = Field(default=None, alias="FirstNameAlias", description="Student’s first name alias")
-    grade: str | None = Field(default=None, alias="Grade", description="0-18 Student’s grade level")
+    grade: str | None = Field(default=None, alias="Grade", description="Student’s grade level (-2 to 18)")
     high_scheduling_period: str | None = Field(default=None, alias="HighSchedulingPeriod", description="0-9 Highest scheduling period")
     home_language_code: int | str | None = Field(default=None, alias="HomeLanguageCode", description="The student’s primary language for purposes of English Learner classification")
     home_phone: int | str | None = Field(default=None, alias="HomePhone", description="Student’s home phone number")
@@ -356,7 +389,7 @@ class StudentsGetStudentInformationSnStudentNumberResponse(AeriesModel):
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="Aeries school code")
     school_enter_date: str | None = Field(default=None, alias="SchoolEnterDate", description="Date student first entered this school")
     school_leave_date: str | None = Field(default=None, alias="SchoolLeaveDate", description="Date student left this school")
-    gender: int | str | None = Field(default=None, alias="Gender", description="Student'sg ender (May be M or F or another coded value for non-binary gender identifications)")
+    gender: int | str | None = Field(default=None, alias="Gender", description="Student’s gender (May be M or F or another coded value for non-binary gender identifications)")
     state_student_id: str | None = Field(default=None, alias="StateStudentID", description="Statewide Student ID")
     student_email_address: str | None = Field(default=None, alias="StudentEmailAddress", description="Student’s email address")
     student_mobile_phone: int | str | None = Field(default=None, alias="StudentMobilePhone", description="Mobile phone number")
@@ -375,6 +408,15 @@ class StudentsGetStudentInformationSnStudentNumberResponse(AeriesModel):
     user_code7: int | str | None = Field(default=None, alias="UserCode7", description="User-defined code 7")
     user_code8: int | str | None = Field(default=None, alias="UserCode8", description="User-defined code 8")
     user_code9: int | str | None = Field(default=None, alias="UserCode9", description="User-defined code 9")
+    health_problem: str | None = Field(default=None, alias="HealthProblem", description="Health problems noted for the student. Returned only if the vendor has Read permission on the “Student Health Notes” security area; otherwise the HealthProblem property is left out of the response.")
+    name_suffix: str | None = Field(default=None, alias="NameSuffix", description="The student’s name suffix (for example, Jr. or III)")
+    grade_level_short_description: int | str | None = Field(default=None, alias="GradeLevelShortDescription", description="Short description of the student’s grade level from the district’s grade codes (for example, “K”). If no code is defined, the grade number is returned.")
+    grade_level_long_description: int | str | None = Field(default=None, alias="GradeLevelLongDescription", description="Long description of the student’s grade level from the district’s grade codes. If no code is defined, “Grade” followed by the grade number is returned.")
+    next_grade: str | None = Field(default=None, alias="NextGrade", description="The student’s grade level for next school year")
+    next_grade_level_short_description: str | None = Field(default=None, alias="NextGradeLevelShortDescription", description="Short description of next year’s grade level")
+    next_grade_level_long_description: str | None = Field(default=None, alias="NextGradeLevelLongDescription", description="Long description of next year’s grade level")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The school the student will attend next school year")
+    records_release_code: int | str | None = Field(default=None, alias="RecordsReleaseCode", description="The student’s records release (do not release) code")
 
 class StudentsCreateStudentInformationCreateResponse(AeriesModel):
     """Response model for `students.create_student_information_create`."""
@@ -382,6 +424,10 @@ class StudentsCreateStudentInformationCreateResponse(AeriesModel):
 
 class StudentsCreateStudentInformationUpdateResponse(AeriesModel):
     """Response model for `students.create_student_information_update`."""
+    pass
+
+class StudentsCreateStudentInformationUpdateSchoolsSchoolCodeUpdateStudentStudentIdResponse(AeriesModel):
+    """Response model for `students.create_student_information_update_schools_school_code_update_student_student_id`."""
     pass
 
 class StudentsCreateUpdateAddressResponse(AeriesModel):
@@ -403,7 +449,7 @@ class StudentsGetStudentInformationExtendedResponse(AeriesModel):
     english_learner_service_code: int | str | None = Field(default=None, alias="EnglishLearnerServiceCode", description="English Learner Services Received Code")
     english_learner_start_date: str | None = Field(default=None, alias="EnglishLearnerStartDate", description="The date the student began receiving English Learner services")
     expected_graduation_date: str | None = Field(default=None, alias="ExpectedGraduationDate", description="The Expected Graduation Date for this Student. This field is normally inconsistently populated as it is no longer required by CALPADS.")
-    graduation_cohort: str | None = Field(default=None, alias="GraduationCohort", description="Graduation Cohort : '2019-2020',")
+    graduation_cohort: str | None = Field(default=None, alias="GraduationCohort", description="The graduation cohort, in the format CCYY-CCYY (for example, 2019-2020)")
     graduation_requirements_track: str | None = Field(default=None, alias="GraduationRequirementsTrack", description="The Graduation Requirements Track for a student")
     home_language_survey_adult_language_code: int | str | None = Field(default=None, alias="HomeLanguageSurveyAdultLanguageCode", description="From the Home Language Survey (HLS) - The language spoken most frequently by adults at home")
     home_language_survey_first_language_code: int | str | None = Field(default=None, alias="HomeLanguageSurveyFirstLanguageCode", description="From the Home Language Survey (HLS) - The language first spoken by the student growing up")
@@ -444,6 +490,10 @@ class StudentsGetStudentInformationExtendedResponse(AeriesModel):
     next_attendance_program_code_additional1: int | str | None = Field(default=None, alias="NextAttendanceProgramCodeAdditional1", description="The Students' first Additional Enrollment Program for Next Year")
     next_attendance_program_code_additional2: int | str | None = Field(default=None, alias="NextAttendanceProgramCodeAdditional2", description="The Students' second Additional Enrollment Program for Next Year")
     home_language_survey_date: str | None = Field(default=None, alias="HomeLanguageSurveyDate", description="The Date the Parent filled out the Home Language Survey")
+    inter_district_transfer_expiration_date: str | None = Field(default=None, alias="InterDistrictTransferExpirationDate", description="The date the student’s inter-district transfer permit expires")
+    wellbeing_date: str | None = Field(default=None, alias="WellbeingDate", description="The date of the student’s most recent wellbeing check-in")
+    wellbeing_score: str | None = Field(default=None, alias="WellbeingScore", description="The wellbeing score recorded for that check-in")
+    wellbeing_attention_code: int | str | None = Field(default=None, alias="WellbeingAttentionCode", description="The district-defined wellbeing attention code")
 
 class StudentsGetStudentInformationExtendedGradeGradeLevelExtendedResponse(AeriesModel):
     """Response model for `students.get_student_information_extended_grade_grade_level_extended`."""
@@ -460,7 +510,7 @@ class StudentsGetStudentInformationExtendedGradeGradeLevelExtendedResponse(Aerie
     english_learner_service_code: int | str | None = Field(default=None, alias="EnglishLearnerServiceCode", description="English Learner Services Received Code")
     english_learner_start_date: str | None = Field(default=None, alias="EnglishLearnerStartDate", description="The date the student began receiving English Learner services")
     expected_graduation_date: str | None = Field(default=None, alias="ExpectedGraduationDate", description="The Expected Graduation Date for this Student. This field is normally inconsistently populated as it is no longer required by CALPADS.")
-    graduation_cohort: str | None = Field(default=None, alias="GraduationCohort", description="Graduation Cohort : '2019-2020',")
+    graduation_cohort: str | None = Field(default=None, alias="GraduationCohort", description="The graduation cohort, in the format CCYY-CCYY (for example, 2019-2020)")
     graduation_requirements_track: str | None = Field(default=None, alias="GraduationRequirementsTrack", description="The Graduation Requirements Track for a student")
     home_language_survey_adult_language_code: int | str | None = Field(default=None, alias="HomeLanguageSurveyAdultLanguageCode", description="From the Home Language Survey (HLS) - The language spoken most frequently by adults at home")
     home_language_survey_first_language_code: int | str | None = Field(default=None, alias="HomeLanguageSurveyFirstLanguageCode", description="From the Home Language Survey (HLS) - The language first spoken by the student growing up")
@@ -501,6 +551,10 @@ class StudentsGetStudentInformationExtendedGradeGradeLevelExtendedResponse(Aerie
     next_attendance_program_code_additional1: int | str | None = Field(default=None, alias="NextAttendanceProgramCodeAdditional1", description="The Students' first Additional Enrollment Program for Next Year")
     next_attendance_program_code_additional2: int | str | None = Field(default=None, alias="NextAttendanceProgramCodeAdditional2", description="The Students' second Additional Enrollment Program for Next Year")
     home_language_survey_date: str | None = Field(default=None, alias="HomeLanguageSurveyDate", description="The Date the Parent filled out the Home Language Survey")
+    inter_district_transfer_expiration_date: str | None = Field(default=None, alias="InterDistrictTransferExpirationDate", description="The date the student’s inter-district transfer permit expires")
+    wellbeing_date: str | None = Field(default=None, alias="WellbeingDate", description="The date of the student’s most recent wellbeing check-in")
+    wellbeing_score: str | None = Field(default=None, alias="WellbeingScore", description="The wellbeing score recorded for that check-in")
+    wellbeing_attention_code: int | str | None = Field(default=None, alias="WellbeingAttentionCode", description="The district-defined wellbeing attention code")
 
 class StudentsGetStudentInformationExtendedSnStudentNumberExtendedResponse(AeriesModel):
     """Response model for `students.get_student_information_extended_sn_student_number_extended`."""
@@ -517,7 +571,7 @@ class StudentsGetStudentInformationExtendedSnStudentNumberExtendedResponse(Aerie
     english_learner_service_code: int | str | None = Field(default=None, alias="EnglishLearnerServiceCode", description="English Learner Services Received Code")
     english_learner_start_date: str | None = Field(default=None, alias="EnglishLearnerStartDate", description="The date the student began receiving English Learner services")
     expected_graduation_date: str | None = Field(default=None, alias="ExpectedGraduationDate", description="The Expected Graduation Date for this Student. This field is normally inconsistently populated as it is no longer required by CALPADS.")
-    graduation_cohort: str | None = Field(default=None, alias="GraduationCohort", description="Graduation Cohort : '2019-2020',")
+    graduation_cohort: str | None = Field(default=None, alias="GraduationCohort", description="The graduation cohort, in the format CCYY-CCYY (for example, 2019-2020)")
     graduation_requirements_track: str | None = Field(default=None, alias="GraduationRequirementsTrack", description="The Graduation Requirements Track for a student")
     home_language_survey_adult_language_code: int | str | None = Field(default=None, alias="HomeLanguageSurveyAdultLanguageCode", description="From the Home Language Survey (HLS) - The language spoken most frequently by adults at home")
     home_language_survey_first_language_code: int | str | None = Field(default=None, alias="HomeLanguageSurveyFirstLanguageCode", description="From the Home Language Survey (HLS) - The language first spoken by the student growing up")
@@ -558,6 +612,10 @@ class StudentsGetStudentInformationExtendedSnStudentNumberExtendedResponse(Aerie
     next_attendance_program_code_additional1: int | str | None = Field(default=None, alias="NextAttendanceProgramCodeAdditional1", description="The Students' first Additional Enrollment Program for Next Year")
     next_attendance_program_code_additional2: int | str | None = Field(default=None, alias="NextAttendanceProgramCodeAdditional2", description="The Students' second Additional Enrollment Program for Next Year")
     home_language_survey_date: str | None = Field(default=None, alias="HomeLanguageSurveyDate", description="The Date the Parent filled out the Home Language Survey")
+    inter_district_transfer_expiration_date: str | None = Field(default=None, alias="InterDistrictTransferExpirationDate", description="The date the student’s inter-district transfer permit expires")
+    wellbeing_date: str | None = Field(default=None, alias="WellbeingDate", description="The date of the student’s most recent wellbeing check-in")
+    wellbeing_score: str | None = Field(default=None, alias="WellbeingScore", description="The wellbeing score recorded for that check-in")
+    wellbeing_attention_code: int | str | None = Field(default=None, alias="WellbeingAttentionCode", description="The district-defined wellbeing attention code")
 
 class StudentsGetStudentDataChangesResponse(AeriesModel):
     """Response model for `students.get_student_data_changes`."""
@@ -587,7 +645,7 @@ class StudentsGetContactsResponse(AeriesModel):
     cell_phone: int | str | None = Field(default=None, alias="CellPhone", description="The contact’s mobile phone number")
     comments: str | None = Field(default=None, alias="Comments", description="A free-text comment for this contact")
     contact_order: str | None = Field(default=None, alias="ContactOrder", description="The order in which this contact displays in Aeries")
-    correspondence_language_code: int | str | None = Field(default=None, alias="CorrespondenceLanguageCode", description="The language in which this contact prefers to receive correspondence")
+    correspondance_language_code: int | str | None = Field(default=None, alias="CorrespondanceLanguageCode", description="The language in which this contact prefers to receive correspondence")
     educational_rights_holder: str | None = Field(default=None, alias="EducationalRightsHolder", description="Educational Rights Holder")
     email_address: str | None = Field(default=None, alias="EmailAddress", description="The email address of this contact")
     employer_location: str | None = Field(default=None, alias="EmployerLocation", description="The location of this contact’s employer")
@@ -643,6 +701,7 @@ class StudentsGetContactsResponse(AeriesModel):
     user_code6: int | str | None = Field(default=None, alias="UserCode6", description="User Code 6")
     user_code7: int | str | None = Field(default=None, alias="UserCode7", description="User Code 7")
     user_code8: int | str | None = Field(default=None, alias="UserCode8", description="User Code 8")
+    parent_highest_level_of_education: int | str | None = Field(default=None, alias="ParentHighestLevelOfEducation", description="The code for the contact’s highest level of education")
 
 class StudentsCreateContactsCreateResponse(AeriesModel):
     """Response model for `students.create_contacts_create`."""
@@ -681,19 +740,15 @@ class StudentsGetTestScoresResponse(AeriesModel):
     """Response model for `students.get_test_scores`."""
     grade_level: str | None = Field(default=None, alias="GradeLevel", description="The student’s grade level when the test was taken")
     student_id: str | None = Field(default=None, alias="StudentID", description="The Student ID")
-    test_score: str | None = Field(default=None, alias="TestScore", description="Depending on the test, a single result can have multiple score types. For each nonzero value, a TestScore element will be included in the Scores container.")
+    scores: str | None = Field(default=None, alias="Scores", description="Depending on the test, a single result can have multiple score types. For each nonzero value, a TestScore element will be included in the Scores container.")
     sequence_number: int | str | None = Field(default=None, alias="SequenceNumber", description="The sequence number makes up the primary key of the Test Scores table and has no independent meaning")
     test_date: str | None = Field(default=None, alias="TestDate", description="The date the test was taken")
     test_description: str | None = Field(default=None, alias="TestDescription", description="The description of the Test Part")
     test_id: str | None = Field(default=None, alias="TestID", description="The ID of the test. Ex: SBAC, ELPAC")
     test_part: str | None = Field(default=None, alias="TestPart", description="A numeric value to indicate which part of the test this Test Score result represents. Many standardized tests have multiple parts, such as Math and English/Language Arts.")
-    test_source: str | None = Field(default=None, alias="TestSource", description="The source of this test result in Aeries. This may be blank. Other valid values include: LOC = Local Administration RT = Records Transfer VND = Testing Vendor")
-    test_type: int | str | None = Field(default=None, alias="TestType", description="The type of test. Codes are set by the District.")
+    test_source_code: int | str | None = Field(default=None, alias="TestSourceCode", description="The source of this test result in Aeries. This may be blank. Other valid values include: LOC = Local Administration RT = Records Transfer VND = Testing Vendor")
+    test_type_code: int | str | None = Field(default=None, alias="TestTypeCode", description="The type of test. Codes are set by the District.")
     testing_administration: str | None = Field(default=None, alias="TestingAdministration", description="The testing administration during which this test was taken. Depending on the test, this value may be in one of several formats. The most common are as follows: SPRG16 = Spring 2016. This format is used for tests that are typically administered only once per year in the spring term. 0916 = September 2016. This format is used for tests that are administered several times throughout the school year.")
-
-class StudentsGetUpdateTestScoresResponse(AeriesModel):
-    """Response model for `students.get_update_test_scores`."""
-    pass
 
 class StudentsGetCollegeEntranceTestScoresResponse(AeriesModel):
     """Response model for `students.get_college_entrance_test_scores`."""
@@ -751,7 +806,7 @@ class StudentsGetAssertiveDisciplineResponse(AeriesModel):
     assigned_end_date: str | None = Field(default=None, alias="AssignedEndDate", description="Assigned End Date of Disciplinary Action")
     assigned_return_date: str | None = Field(default=None, alias="AssignedReturnDate", description="Student Assigned Return Date")
     reason_for_difference_code: str | None = Field(default=None, alias="ReasonForDifferenceCode", description="Code for the reason the Assigned date/time to serve a Disciplinary Action differs from the actual date/time served")
-    disciplinary_assignment_schoolcode: int | str | None = Field(default=None, alias="DisciplinaryAssignmentSchoolcode", description="School that Assigned the Disciplinary Action")
+    disciplinary_assignment_school_code: int | str | None = Field(default=None, alias="DisciplinaryAssignmentSchoolCode", description="School that Assigned the Disciplinary Action (Texas only)")
 
 class StudentsGetDisciplineResponse(AeriesModel):
     """Response model for `students.get_discipline`."""
@@ -765,10 +820,11 @@ class StudentsGetDisciplineResponse(AeriesModel):
     last_update_by: str | None = Field(default=None, alias="LastUpdateBy", description="The user who last updated the discipline record")
     last_update_date: str | None = Field(default=None, alias="LastUpdateDate", description="The last date the discipline record was updated")
     status: int | str | None = Field(default=None, alias="Status", description="The status code of the incident")
-    exact_time: str | None = Field(default=None, alias="ExactTime", description="The date the incident occurred")
+    exact_time: str | None = Field(default=None, alias="ExactTime", description="The exact time the incident occurred")
     location: str | None = Field(default=None, alias="Location", description="The location where the incident occurred")
     possible_motivation: str | None = Field(default=None, alias="PossibleMotivation", description="The possible motivation for the incident")
     consequence: str | None = Field(default=None, alias="Consequence", description="The consequence of the incident")
+    date_timestamp: str | None = Field(default=None, alias="DateTimestamp", description="The date and time the record was last changed")
 
 class StudentsGetDistrictSupplementalStudentDataResponse(AeriesModel):
     """Response model for `students.get_district_supplemental_student_data`."""
@@ -809,8 +865,44 @@ class StudentsGetStudentGroupsResponse(AeriesModel):
     is_communication_group: str | None = Field(default=None, alias="IsCommunicationGroup", description="Indicates whether the group is synced with the Aeries Communication platform")
     confidential_group: str | None = Field(default=None, alias="ConfidentialGroup", description="Will indicate whether the group is a Confidential Group in ParentSquare.")
     name: str | None = Field(default=None, alias="Name", description="The name of the group")
+    school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code of the school the group belongs to")
     staff_id: str | None = Field(default=None, alias="StaffId", description="The staff ID of a staff member associated with the group")
     student_id: str | None = Field(default=None, alias="StudentId", description="The Student ID of a student who is a member of the group")
+
+class StudentsGetMedicalInsuranceInformationResponse(AeriesModel):
+    """Response model for `students.get_medical_insurance_information`."""
+    permanent_id: str | None = Field(default=None, alias="PermanentID", description="Student Permanent ID")
+    school_code: int | str | None = Field(default=None, alias="SchoolCode", description="School Code")
+    sequence_number: int | str | None = Field(default=None, alias="SequenceNumber", description="The sequence number is part of the primary key. It has no independent meaning.")
+    insurance_type: str | None = Field(default=None, alias="InsuranceType", description="Insurance Type")
+    insurance_carrier_name: str | None = Field(default=None, alias="InsuranceCarrierName", description="Insurance Carrier Name")
+    group_number: int | str | None = Field(default=None, alias="GroupNumber", description="Group Number")
+    effective_date: str | None = Field(default=None, alias="EffectiveDate", description="Effective Date")
+    expiration_date: str | None = Field(default=None, alias="ExpirationDate", description="Expiration Date")
+    medicaid: str | None = Field(default=None, alias="Medicaid", description="Whether the coverage is Medicaid / Medi-Cal")
+    benefits_id: str | None = Field(default=None, alias="BenefitsId", description="Benefits ID")
+    policy_number: int | str | None = Field(default=None, alias="PolicyNumber", description="Policy Number")
+    member_id: str | None = Field(default=None, alias="MemberId", description="Member ID")
+    primary_care_professional_name: str | None = Field(default=None, alias="PrimaryCareProfessionalName", description="Primary Care Professional Name")
+    primary_care_professional_phone: str | None = Field(default=None, alias="PrimaryCareProfessionalPhone", description="Primary Care Professional Phone")
+    primary_coverage: str | None = Field(default=None, alias="PrimaryCoverage", description="Whether this is the primary coverage")
+    comments: str | None = Field(default=None, alias="Comments", description="Comments")
+    subscriber_first_name: str | None = Field(default=None, alias="SubscriberFirstName", description="Subscriber First Name")
+    subscriber_last_name: str | None = Field(default=None, alias="SubscriberLastName", description="Subscriber Last Name")
+    subscriber_street_address: str | None = Field(default=None, alias="SubscriberStreetAddress", description="Subscriber Street Address")
+    subscriber_street_address2: str | None = Field(default=None, alias="SubscriberStreetAddress2", description="Subscriber Street Address 2")
+    subscriber_city: str | None = Field(default=None, alias="SubscriberCity", description="Subscriber City")
+    subscriber_state: str | None = Field(default=None, alias="SubscriberState", description="Subscriber State")
+    subscriber_zip: str | None = Field(default=None, alias="SubscriberZip", description="Subscriber Zip")
+    insurance_carrier_code: int | str | None = Field(default=None, alias="InsuranceCarrierCode", description="Insurance Carrier Code")
+    insert_date: str | None = Field(default=None, alias="InsertDate", description="Insert Date")
+    insert_user_id: str | None = Field(default=None, alias="InsertUserId", description="Insert User ID")
+    insert_user_name: str | None = Field(default=None, alias="InsertUserName", description="Insert User Name")
+    insert_user_type: str | None = Field(default=None, alias="InsertUserType", description="Insert User Type")
+    update_user_id: str | None = Field(default=None, alias="UpdateUserId", description="Update User ID")
+    update_user_name: str | None = Field(default=None, alias="UpdateUserName", description="Update User Name")
+    update_user_type: str | None = Field(default=None, alias="UpdateUserType", description="Update User Type")
+    date_timestamp: str | None = Field(default=None, alias="DateTimestamp", description="Date Timestamp")
 
 class GradesGetStudentGpAsResponse(AeriesModel):
     """Response model for `grades.get_student_gp_as`."""
@@ -841,10 +933,6 @@ class GradesGetStudentGpAsResponse(AeriesModel):
     student_id: str | None = Field(default=None, alias="StudentID", description="The Student ID")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
 
-class GradesGetStudentGradesResponse(AeriesModel):
-    """Response model for `grades.get_student_grades`."""
-    pass
-
 class GradesGetStudentReportCardsResponse(AeriesModel):
     """Response model for `grades.get_student_report_cards`."""
     student_id: str | None = Field(default=None, alias="StudentID", description="The Student ID")
@@ -857,7 +945,7 @@ class GradesGetStudentReportCardsResponse(AeriesModel):
     credit: str | None = Field(default=None, alias="Credit", description="The credits earned by this student for this course during this marking period")
     mark: str | None = Field(default=None, alias="Mark", description="The mark (e.g., “A”, “B+”) received. Note: For the current marking period only, the respective field from GRD.M1 – M12 will be used instead")
     marking_period: str | None = Field(default=None, alias="MarkingPeriod", description="The marking period (1 – 12) for this grade reporting entry")
-    section_number: int | str | None = Field(default=None, alias="SectionNumber", description="The master schedule section number for this report card course")
+    section_number: int | str | None = Field(default=None, alias="SectionNumber", description="The master schedule section number for this report card course For combined sections, the primary section number of the group is returned.")
     total_absences: int | str | None = Field(default=None, alias="TotalAbsences", description="The total number of days the student was absent from this class during this marking period")
     total_days_enrolled: int | str | None = Field(default=None, alias="TotalDaysEnrolled", description="The total number of days the student was enrolled in this class during this marking period")
     total_days_of_suspension: int | str | None = Field(default=None, alias="TotalDaysOfSuspension", description="The total number of days the student was suspended from this class during this marking period")
@@ -947,7 +1035,7 @@ class GradesGetStudentTranscriptsResponse(AeriesModel):
     student_id: str | None = Field(default=None, alias="StudentID", description="The Student ID")
     school_code: int | str | None = Field(default=None, alias="School Code", description="The Aeries school code")
     hours: str | None = Field(default=None, alias="Hours", description="Hours for Alternative Education Schools")
-    record_source: str | None = Field(default=None, alias="RecordSource", description="Record Source")
+    record_source_code: int | str | None = Field(default=None, alias="RecordSourceCode", description="Record Source")
     dual_enrollment_credit_school_code: int | str | None = Field(default=None, alias="DualEnrollmentCreditSchoolCode", description="School of Credit for Dual Enrollment Courses")
     date_of_completion: str | None = Field(default=None, alias="DateOfCompletion", description="Date of Completion")
     college_credit_hours: str | None = Field(default=None, alias="CollegeCreditHours", description="College Credit Hours")
@@ -961,13 +1049,25 @@ class GradesGetValidMarksResponse(AeriesModel):
     honor_points: str | None = Field(default=None, alias="HonorPoints", description="Grade points for honor courses")
     count_as_attempted: int | str | None = Field(default=None, alias="CountAsAttempted", description="Whether this mark counts as credits attempted")
     count_as_completed: int | str | None = Field(default=None, alias="CountAsCompleted", description="Whether this mark counts as credits completed")
-    count_in_gpa: int | str | None = Field(default=None, alias="CountInGPA", description="High end of percentage range for this mark")
+    count_in_gpa: int | str | None = Field(default=None, alias="CountInGPA", description="True if this mark counts in GPA calculations")
     sequence_number: int | str | None = Field(default=None, alias="SequenceNumber", description="Display order for the mark")
     non_academic_points: str | None = Field(default=None, alias="NonAcademicPoints", description="Grade points for non-academic courses")
     low_percentage: str | None = Field(default=None, alias="LowPercentage", description="Low end of percentage range for this mark")
     high_percentage: str | None = Field(default=None, alias="HighPercentage", description="High end of percentage range for this mark")
     mark_type: int | str | None = Field(default=None, alias="MarkType", description="Mark type classification code")
-    appoints: str | None = Field(default=None, alias="Appoints", description="Grade points for AP courses")
+    ap_points: str | None = Field(default=None, alias="APPoints", description="Grade points for AP courses")
+
+class GradesGetStandardsBasedValidMarksAndGradesResponse(AeriesModel):
+    """Response model for `grades.get_standards_based_valid_marks_and_grades`."""
+    pass
+
+class GradesGetStandardsBasedValidMarksAndGradesStandardsbasedgradesResponse(AeriesModel):
+    """Response model for `grades.get_standards_based_valid_marks_and_grades_standardsbasedgrades`."""
+    pass
+
+class GradesCreateStandardsBasedValidMarksAndGradesStandardsbasedgradesResponse(AeriesModel):
+    """Response model for `grades.create_standards_based_valid_marks_and_grades_standardsbasedgrades`."""
+    pass
 
 class AttendanceGetStudentEnrollmentHistoryResponse(AeriesModel):
     """Response model for `attendance.get_student_enrollment_history`."""
@@ -987,6 +1087,9 @@ class AttendanceGetStudentEnrollmentHistoryResponse(AeriesModel):
     student_number: int | str | None = Field(default=None, alias="StudentNumber", description="The school-based Aeries student number assigned to the student during this enrollment period")
     track: str | None = Field(default=None, alias="Track", description="The student’s attendance track during this enrollment period")
     inter_intra_district_state_code: int | str | None = Field(default=None, alias="InterIntraDistrictStateCode", description="Inter/Intra District State Code")
+    nonpublic_school_state_code: int | str | None = Field(default=None, alias="NonpublicSchoolStateCode", description="The state code of the nonpublic school the student attended during this enrollment period")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The Aeries school code of the school the student is scheduled to attend next")
+    reporting_school_code: int | str | None = Field(default=None, alias="ReportingSchoolCode", description="The Aeries school code of the reporting (home) school for this enrollment period")
 
 class AttendanceGetStudentEnrollmentHistoryYearAcademicYearResponse(AeriesModel):
     """Response model for `attendance.get_student_enrollment_history_year_academic_year`."""
@@ -1006,6 +1109,9 @@ class AttendanceGetStudentEnrollmentHistoryYearAcademicYearResponse(AeriesModel)
     student_number: int | str | None = Field(default=None, alias="StudentNumber", description="The school-based Aeries student number assigned to the student during this enrollment period")
     track: str | None = Field(default=None, alias="Track", description="The student’s attendance track during this enrollment period")
     inter_intra_district_state_code: int | str | None = Field(default=None, alias="InterIntraDistrictStateCode", description="Inter/Intra District State Code")
+    nonpublic_school_state_code: int | str | None = Field(default=None, alias="NonpublicSchoolStateCode", description="The state code of the nonpublic school the student attended during this enrollment period")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The Aeries school code of the school the student is scheduled to attend next")
+    reporting_school_code: int | str | None = Field(default=None, alias="ReportingSchoolCode", description="The Aeries school code of the reporting (home) school for this enrollment period")
 
 class AttendanceGetStudentEnrollmentHistorySchoolsSchoolCodeEnrollmentStudentIdResponse(AeriesModel):
     """Response model for `attendance.get_student_enrollment_history_schools_school_code_enrollment_student_id`."""
@@ -1025,6 +1131,9 @@ class AttendanceGetStudentEnrollmentHistorySchoolsSchoolCodeEnrollmentStudentIdR
     student_number: int | str | None = Field(default=None, alias="StudentNumber", description="The school-based Aeries student number assigned to the student during this enrollment period")
     track: str | None = Field(default=None, alias="Track", description="The student’s attendance track during this enrollment period")
     inter_intra_district_state_code: int | str | None = Field(default=None, alias="InterIntraDistrictStateCode", description="Inter/Intra District State Code")
+    nonpublic_school_state_code: int | str | None = Field(default=None, alias="NonpublicSchoolStateCode", description="The state code of the nonpublic school the student attended during this enrollment period")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The Aeries school code of the school the student is scheduled to attend next")
+    reporting_school_code: int | str | None = Field(default=None, alias="ReportingSchoolCode", description="The Aeries school code of the reporting (home) school for this enrollment period")
 
 class AttendanceGetStudentEnrollmentHistorySchoolsSchoolCodeEnrollmentStudentIdYearAcademicYearResponse(AeriesModel):
     """Response model for `attendance.get_student_enrollment_history_schools_school_code_enrollment_student_id_year_academic_year`."""
@@ -1044,16 +1153,22 @@ class AttendanceGetStudentEnrollmentHistorySchoolsSchoolCodeEnrollmentStudentIdY
     student_number: int | str | None = Field(default=None, alias="StudentNumber", description="The school-based Aeries student number assigned to the student during this enrollment period")
     track: str | None = Field(default=None, alias="Track", description="The student’s attendance track during this enrollment period")
     inter_intra_district_state_code: int | str | None = Field(default=None, alias="InterIntraDistrictStateCode", description="Inter/Intra District State Code")
+    nonpublic_school_state_code: int | str | None = Field(default=None, alias="NonpublicSchoolStateCode", description="The state code of the nonpublic school the student attended during this enrollment period")
+    next_school_code: int | str | None = Field(default=None, alias="NextSchoolCode", description="The Aeries school code of the school the student is scheduled to attend next")
+    reporting_school_code: int | str | None = Field(default=None, alias="ReportingSchoolCode", description="The Aeries school code of the reporting (home) school for this enrollment period")
 
 class AttendanceGetStudentAttendanceResponse(AeriesModel):
     """Response model for `attendance.get_student_attendance`."""
     student_id: str | None = Field(default=None, alias="StudentID", description="Student ID")
-    attendance_days: str | None = Field(default=None, alias="AttendanceDays", description="Array of Class Attendance Objects")
+    school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
+    attendance_days: str | None = Field(default=None, alias="AttendanceDays", description="A list of attendance day objects. Each day has CalendarDate, AllDayAttendanceCode, ADA, AMU, and a “Classes” list with the attendance for each class (SectionNumber, Period, AttendanceCode).")
     all_day_attendance_code: int | str | None = Field(default=None, alias="AllDayAttendanceCode", description="The attendance code for the whole day. In a daily attendance school, this will be the only attendance code populated for the day. For a period attendance school, this should ordinarily be populated only if all period attendance codes are the same.")
+    ada: int | str | None = Field(default=None, alias="ADA", description="The ADA make-up code for the day (1 character). Empty when there is none.")
+    amu: int | str | None = Field(default=None, alias="AMU", description="The Attendance Recovery minutes used for the day, as a whole number. 0 when there are none.")
     calendar_date: str | None = Field(default=None, alias="CalendarDate", description="The calendar date for this attendance")
-    attendance_code: int | str | None = Field(default=None, alias="AttendanceCode", description="For Traditional Schools, the Code will come from ATT. For Flex Schools it will use CAT.")
-    section_number: int | str | None = Field(default=None, alias="SectionNumber", description="For Flex Schools the section will come form the CAT table For Traditional Schools it will come from CAR")
-    period: str | None = Field(default=None, alias="Period", description="For Traditional Schools, Period will still come from ATT For Flex Schools it will use FTF")
+    attendance_code: int | str | None = Field(default=None, alias="AttendanceCode", description="For Traditional Schools, the Code will come from ATT. For Flex Schools it will use CAT. For elementary schools with a master schedule, AttendanceCode is the ATT.AL code for that day, not ATT.A0 - ATT.A9.")
+    section_number: int | str | None = Field(default=None, alias="SectionNumber", description="For Flex Schools the section will come from the CAT table. For Traditional Schools it will come from CAR. When sections are combined, the primary section number is returned. 0 is returned when no matching section is found. For elementary schools with a master schedule, the CAR section is returned as is and sections are not combined.")
+    period: int | str | None = Field(default=None, alias="Period", description="For Traditional Schools, Period will still come from ATT For Flex Schools it will use FTF For elementary schools with a master schedule, Period comes from CAR.PD instead, and AttendanceCode is the ATT.AL code for that day.")
 
 class AttendanceGetAttendanceHistorySummaryResponse(AeriesModel):
     """Response model for `attendance.get_attendance_history_summary`."""
@@ -1069,11 +1184,11 @@ class AttendanceGetAttendanceHistorySummaryResponse(AeriesModel):
     school_year: str | None = Field(default=None, alias="SchoolYear", description="The school year, in the format “yyyy-yyyy”; e.g., “2024-2025”")
     student_id: str | None = Field(default=None, alias="StudentID", description="The StudentID")
     attendance_program_code_primary: int | str | None = Field(default=None, alias="AttendanceProgramCodePrimary", description="Students' Primary Attendance Program")
-    roporting_school_code: int | str | None = Field(default=None, alias="RoportingSchoolCode", description="Students' Reporting School")
+    reporting_school_code: int | str | None = Field(default=None, alias="ReportingSchoolCode", description="Students' Reporting School")
     days_complete_independent_study: int | str | None = Field(default=None, alias="DaysCompleteIndependentStudy", description="Number of Days Student has Completed Independent Study work")
     days_incomplete_independent_study: int | str | None = Field(default=None, alias="DaysIncompleteIndependentStudy", description="Number of Days Student marked Incomplete for Independent Study work")
     days_in_school_suspension: int | str | None = Field(default=None, alias="DaysInSchoolSuspension", description="Number of Days Student has served In School Suspension")
-    period_expected_to_attend: int | str | None = Field(default=None, alias="PeriodExpectedToAttend", description="For Hourly Attendance - Daily Number of Periods the Student is Expected to Attend")
+    periods_expected_to_attend: int | str | None = Field(default=None, alias="PeriodsExpectedToAttend", description="For Hourly Attendance - Daily Number of Periods the Student is Expected to Attend")
     periods_attended: int | str | None = Field(default=None, alias="PeriodsAttended", description="For Hourly Attendance - Daily Number of Periods the Student Attended")
     periods_out_of_school_suspension: int | str | None = Field(default=None, alias="PeriodsOutOfSchoolSuspension", description="Daily Number of Periods the Student served Out of School Suspension")
     periods_attended_in_school_suspension: int | str | None = Field(default=None, alias="PeriodsAttendedInSchoolSuspension", description="Daily Number of Periods the Student served In School Suspension")
@@ -1096,11 +1211,11 @@ class AttendanceGetAttendanceHistorySummaryYearYearResponse(AeriesModel):
     school_year: str | None = Field(default=None, alias="SchoolYear", description="The school year, in the format “yyyy-yyyy”; e.g., “2024-2025”")
     student_id: str | None = Field(default=None, alias="StudentID", description="The StudentID")
     attendance_program_code_primary: int | str | None = Field(default=None, alias="AttendanceProgramCodePrimary", description="Students' Primary Attendance Program")
-    roporting_school_code: int | str | None = Field(default=None, alias="RoportingSchoolCode", description="Students' Reporting School")
+    reporting_school_code: int | str | None = Field(default=None, alias="ReportingSchoolCode", description="Students' Reporting School")
     days_complete_independent_study: int | str | None = Field(default=None, alias="DaysCompleteIndependentStudy", description="Number of Days Student has Completed Independent Study work")
     days_incomplete_independent_study: int | str | None = Field(default=None, alias="DaysIncompleteIndependentStudy", description="Number of Days Student marked Incomplete for Independent Study work")
     days_in_school_suspension: int | str | None = Field(default=None, alias="DaysInSchoolSuspension", description="Number of Days Student has served In School Suspension")
-    period_expected_to_attend: int | str | None = Field(default=None, alias="PeriodExpectedToAttend", description="For Hourly Attendance - Daily Number of Periods the Student is Expected to Attend")
+    periods_expected_to_attend: int | str | None = Field(default=None, alias="PeriodsExpectedToAttend", description="For Hourly Attendance - Daily Number of Periods the Student is Expected to Attend")
     periods_attended: int | str | None = Field(default=None, alias="PeriodsAttended", description="For Hourly Attendance - Daily Number of Periods the Student Attended")
     periods_out_of_school_suspension: int | str | None = Field(default=None, alias="PeriodsOutOfSchoolSuspension", description="Daily Number of Periods the Student served Out of School Suspension")
     periods_attended_in_school_suspension: int | str | None = Field(default=None, alias="PeriodsAttendedInSchoolSuspension", description="Daily Number of Periods the Student served In School Suspension")
@@ -1170,19 +1285,92 @@ class StaffGetStaffInformationResponse(AeriesModel):
     leave_date: str | None = Field(default=None, alias="LeaveDate", description="The date the staff member’s employment terminated.")
     middle_name: str | None = Field(default=None, alias="MiddleName", description="The staff member’s middle name")
     network_login_id: int | str | None = Field(default=None, alias="NetworkLoginID", description="The staff member’s network login ID. This may be used by the district for any purpose they choose, such as an Active Directory account.")
-    notification_preference_code: int | str | None = Field(default=None, alias="NotificationPreferenceCode", description="The staff member’s Aeries Comunications notification preference.")
+    notification_preference_code: int | str | None = Field(default=None, alias="NotificationPreferenceCode", description="The staff member’s Aeries Communications notification preference.")
     primary_aeries_school: int | str | None = Field(default=None, alias="PrimaryAeriesSchool", description="The Aeries school code of the school where the staff member is primarily employed.")
     communication_group: str | None = Field(default=None, alias="CommunicationGroup", description="Indicates whether the user should be included in school-wide communications for this school in the Aeries Communications system.")
     read_only_access: int | str | None = Field(default=None, alias="ReadOnlyAccess", description="Indicates whether this user has read-only access to the Aeries system for this school code. If True, the user is not permitted to make ANY changes to data when logged-in to this school code.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code to which this user has access.")
-    gender: str | None = Field(default=None, alias="Gender", description="The staff member’s sex (M or F)")
+    gender: int | str | None = Field(default=None, alias="Gender", description="The staff member’s gender (uses the district’s gender codes)")
     state_educator_id: str | None = Field(default=None, alias="StateEducatorID", description="For certificated employees, the Statewide Educator ID issued by the state authority.")
     title: str | None = Field(default=None, alias="Title", description="The staff member’s title.")
     user_name: str | None = Field(default=None, alias="UserName", description="The staff member’s username for the Aeries SIS.")
     early_childhood_certification_code: int | str | None = Field(default=None, alias="EarlyChildhoodCertificationCode", description="Early Childhood Certification Code")
-    monthly_minutes: str | None = Field(default=None, alias="MonthlyMinutes", description="Monthly Minutes")
-    population_served_code: int | str | None = Field(default=None, alias="PopulationServedCode", description="Population Served Code")
-    service_id_code: int | str | None = Field(default=None, alias="ServiceIdCode", description="Service ID Code")
+    education_level_code: int | str | None = Field(default=None, alias="EducationLevelCode", description="Education level code")
+    ethnicity_code: int | str | None = Field(default=None, alias="EthnicityCode", description="Ethnicity code")
+    race_code1: int | str | None = Field(default=None, alias="RaceCode1", description="Race code 1")
+    race_code2: int | str | None = Field(default=None, alias="RaceCode2", description="Race code 2")
+    race_code3: int | str | None = Field(default=None, alias="RaceCode3", description="Race code 3")
+    race_code4: int | str | None = Field(default=None, alias="RaceCode4", description="Race code 4")
+    race_code5: int | str | None = Field(default=None, alias="RaceCode5", description="Race code 5")
+    position_status_code: int | str | None = Field(default=None, alias="PositionStatusCode", description="Position status code")
+    total_years_of_edu_service: str | None = Field(default=None, alias="TotalYearsOfEduService", description="Total years of educational service")
+    total_years_in_this_district: str | None = Field(default=None, alias="TotalYearsInThisDistrict", description="Total years in this district")
+    previous_last_name: str | None = Field(default=None, alias="PreviousLastName", description="Previous last name")
+    previous_first_name: str | None = Field(default=None, alias="PreviousFirstName", description="Previous first name")
+    previous_middle_name: str | None = Field(default=None, alias="PreviousMiddleName", description="Previous middle name")
+    name_suffix: str | None = Field(default=None, alias="NameSuffix", description="Name suffix")
+    address: str | None = Field(default=None, alias="Address", description="Street address")
+    address_city: str | None = Field(default=None, alias="AddressCity", description="City")
+    address_state: str | None = Field(default=None, alias="AddressState", description="State")
+    address_zip_code: int | str | None = Field(default=None, alias="AddressZipCode", description="ZIP code")
+    address_zip_ext: int | str | None = Field(default=None, alias="AddressZipExt", description="ZIP code extension")
+    home_phone: str | None = Field(default=None, alias="HomePhone", description="Home phone")
+    emergency_contact_name: str | None = Field(default=None, alias="EmergencyContactName", description="Emergency contact name")
+    emergency_contact_phone: str | None = Field(default=None, alias="EmergencyContactPhone", description="Emergency contact phone")
+    school_access_permissions: int | str | None = Field(default=None, alias="SchoolAccessPermissions", description="The schools the staff member’s Aeries account can access, plus the staff member’s primary school, which is always added if it is not already in the list (read-only access false, communication group false). If the staff member has no Aeries user account the list is empty, except when the API Security option Exclude Expired Accounts for Staff Data is on; then it contains only the primary school.")
+    extended_properties: int | str | None = Field(default=None, alias="ExtendedProperties", description="Additional staff properties (only filled in when Aeries Communications is enabled and the staff member has an Aeries user account; otherwise empty)")
+
+class StaffGetStaffInformationHridHridResponse(AeriesModel):
+    """Response model for `staff.get_staff_information_hrid_hrid`."""
+    alternate_email_address: str | None = Field(default=None, alias="AlternateEmailAddress", description="An alternate email address.")
+    birth_date: str | None = Field(default=None, alias="BirthDate", description="Date of Birth")
+    birth_year: str | None = Field(default=None, alias="BirthYear", description="(obsolete) Year of birth")
+    cell_phone: int | str | None = Field(default=None, alias="CellPhone", description="Mobile phone number")
+    email_address: str | None = Field(default=None, alias="EmailAddress", description="The staff member’s email address. (Will pull from STF.EM if UGN.EM is blank)")
+    first_name: str | None = Field(default=None, alias="FirstName", description="The staff member’s first name")
+    full_time_percentage: str | None = Field(default=None, alias="FullTimePercentage", description="The staff member’s full-time employment percentage")
+    hire_date: str | None = Field(default=None, alias="HireDate", description="The staff member’s hire date")
+    human_resources_system_id: str | None = Field(default=None, alias="HumanResourcesSystemID", description="An identifier for the staff member in an external Human Resources management system. While Aeries staff IDs are numeric, this field accepts all text characters.")
+    id: str | None = Field(default=None, alias="ID", description="The Aeries District Staff ID")
+    inactive_status_code: int | str | None = Field(default=None, alias="InactiveStatusCode", description="Any value other than blank indicates the staff member is inactive.")
+    last_name: str | None = Field(default=None, alias="LastName", description="The staff member’s last name")
+    leave_date: str | None = Field(default=None, alias="LeaveDate", description="The date the staff member’s employment terminated.")
+    middle_name: str | None = Field(default=None, alias="MiddleName", description="The staff member’s middle name")
+    network_login_id: int | str | None = Field(default=None, alias="NetworkLoginID", description="The staff member’s network login ID. This may be used by the district for any purpose they choose, such as an Active Directory account.")
+    notification_preference_code: int | str | None = Field(default=None, alias="NotificationPreferenceCode", description="The staff member’s Aeries Communications notification preference.")
+    primary_aeries_school: int | str | None = Field(default=None, alias="PrimaryAeriesSchool", description="The Aeries school code of the school where the staff member is primarily employed.")
+    communication_group: str | None = Field(default=None, alias="CommunicationGroup", description="Indicates whether the user should be included in school-wide communications for this school in the Aeries Communications system.")
+    read_only_access: int | str | None = Field(default=None, alias="ReadOnlyAccess", description="Indicates whether this user has read-only access to the Aeries system for this school code. If True, the user is not permitted to make ANY changes to data when logged-in to this school code.")
+    school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code to which this user has access.")
+    gender: int | str | None = Field(default=None, alias="Gender", description="The staff member’s gender (uses the district’s gender codes)")
+    state_educator_id: str | None = Field(default=None, alias="StateEducatorID", description="For certificated employees, the Statewide Educator ID issued by the state authority.")
+    title: str | None = Field(default=None, alias="Title", description="The staff member’s title.")
+    user_name: str | None = Field(default=None, alias="UserName", description="The staff member’s username for the Aeries SIS.")
+    early_childhood_certification_code: int | str | None = Field(default=None, alias="EarlyChildhoodCertificationCode", description="Early Childhood Certification Code")
+    education_level_code: int | str | None = Field(default=None, alias="EducationLevelCode", description="Education level code")
+    ethnicity_code: int | str | None = Field(default=None, alias="EthnicityCode", description="Ethnicity code")
+    race_code1: int | str | None = Field(default=None, alias="RaceCode1", description="Race code 1")
+    race_code2: int | str | None = Field(default=None, alias="RaceCode2", description="Race code 2")
+    race_code3: int | str | None = Field(default=None, alias="RaceCode3", description="Race code 3")
+    race_code4: int | str | None = Field(default=None, alias="RaceCode4", description="Race code 4")
+    race_code5: int | str | None = Field(default=None, alias="RaceCode5", description="Race code 5")
+    position_status_code: int | str | None = Field(default=None, alias="PositionStatusCode", description="Position status code")
+    total_years_of_edu_service: str | None = Field(default=None, alias="TotalYearsOfEduService", description="Total years of educational service")
+    total_years_in_this_district: str | None = Field(default=None, alias="TotalYearsInThisDistrict", description="Total years in this district")
+    previous_last_name: str | None = Field(default=None, alias="PreviousLastName", description="Previous last name")
+    previous_first_name: str | None = Field(default=None, alias="PreviousFirstName", description="Previous first name")
+    previous_middle_name: str | None = Field(default=None, alias="PreviousMiddleName", description="Previous middle name")
+    name_suffix: str | None = Field(default=None, alias="NameSuffix", description="Name suffix")
+    address: str | None = Field(default=None, alias="Address", description="Street address")
+    address_city: str | None = Field(default=None, alias="AddressCity", description="City")
+    address_state: str | None = Field(default=None, alias="AddressState", description="State")
+    address_zip_code: int | str | None = Field(default=None, alias="AddressZipCode", description="ZIP code")
+    address_zip_ext: int | str | None = Field(default=None, alias="AddressZipExt", description="ZIP code extension")
+    home_phone: str | None = Field(default=None, alias="HomePhone", description="Home phone")
+    emergency_contact_name: str | None = Field(default=None, alias="EmergencyContactName", description="Emergency contact name")
+    emergency_contact_phone: str | None = Field(default=None, alias="EmergencyContactPhone", description="Emergency contact phone")
+    school_access_permissions: int | str | None = Field(default=None, alias="SchoolAccessPermissions", description="The schools the staff member’s Aeries account can access, plus the staff member’s primary school, which is always added if it is not already in the list (read-only access false, communication group false). If the staff member has no Aeries user account the list is empty, except when the API Security option Exclude Expired Accounts for Staff Data is on; then it contains only the primary school.")
+    extended_properties: int | str | None = Field(default=None, alias="ExtendedProperties", description="Additional staff properties (only filled in when Aeries Communications is enabled and the staff member has an Aeries user account; otherwise empty)")
 
 class StaffCreateStaffInformationCreateResponse(AeriesModel):
     """Response model for `staff.create_staff_information_create`."""
@@ -1207,7 +1395,7 @@ class SchedulingGetCourseInformationResponse(AeriesModel):
     high_grade: str | None = Field(default=None, alias="HighGrade", description="Highest grade level that would normally take this course. Used in Scheduling to prevent students outside the grade range from being scheduled into the class.")
     id: int | str | None = Field(default=None, alias="ID", description="Identification assigned to a course that can be up to 6 characters in length. The ID can contain letters and/or numbers, for example ENG123 but MUST not start with a space or special character, such as an asterisk *")
     inactive_status_code: int | str | None = Field(default=None, alias="InactiveStatusCode", description="Any non-blank value will inactivate the course and prevent sections from being added to the Master Schedule and Scheduling Master Schedule.")
-    long_description: str | None = Field(default=None, alias="LongDescription", description="The long course title (max 30 characters)")
+    long_description: str | None = Field(default=None, alias="LongDescription", description="The long course title (max 255 characters)")
     low_grade: str | None = Field(default=None, alias="LowGrade", description="Lowest grade level that would normally take this course. Used in Scheduling to prevent students outside the Grade Range from being scheduled into the class.")
     non_academic_or_honors_code: int | str | None = Field(default=None, alias="NonAcademicOrHonorsCode", description="Indicates whether the course is a (N) Non Academic or (H) Honors.")
     notes: str | None = Field(default=None, alias="Notes", description="Free-text note about this course")
@@ -1218,7 +1406,11 @@ class SchedulingGetCourseInformationResponse(AeriesModel):
     subject_area3_code: int | str | None = Field(default=None, alias="SubjectArea3Code", description="The third Graduation Requirements subject area that this course satisfies if all requirements have been met for the S1 and S2 subject areas. Code description can be found through the Graduation Requirements API")
     teacher_aide_indicator: str | None = Field(default=None, alias="TeacherAideIndicator", description="Indicates whether the course is a Teacher Aide course. Many reports within Aeries give users the option to skip TA courses.")
     term_type_code: int | str | None = Field(default=None, alias="TermTypeCode", description="Indicates the length of a given course.")
-    title: str | None = Field(default=None, alias="Title", description="The short course title (max 15 characters)")
+    prerequisite_course: str | None = Field(default=None, alias="PrerequisiteCourse", description="The course ID a student must take before this course")
+    alternate_course: str | None = Field(default=None, alias="AlternateCourse", description="The alternate course ID to use if this course is not available")
+    default_max_students: str | None = Field(default=None, alias="DefaultMaxStudents", description="The default maximum class size for new sections of this course")
+    next_year_inactive_status_code: int | str | None = Field(default=None, alias="NextYearInactiveStatusCode", description="The inactive status the course will have next school year")
+    title: str | None = Field(default=None, alias="Title", description="The short course title (max 30 characters)")
     uc_rule_can_be_an_elective: bool | None = Field(default=None, alias="UC_Rule_CanBeAnElective", description="If flagged with a ‘G’ this course can roll into UC Electives when the assigned subject area is full.")
     uc_rule_honors_code: int | str | None = Field(default=None, alias="UC_Rule_HonorsCode", description="If flagged with ‘H’ this course is counted as an honors course for purposes of UC Eligibility.")
     uc_rule_validation_level_code: int | str | None = Field(default=None, alias="UC_Rule_ValidationLevelCode", description="Course Validation Level is allowed by UC for certain flexibilities when evaluating whether or not a student has completed a particular subject and gained requirements necessary to enter college.")
@@ -1231,9 +1423,9 @@ class SchedulingGetCourseInformationResponse(AeriesModel):
     term_sequence: str | None = Field(default=None, alias="TermSequence", description="The Term Sequence for a Multi-Course Sequence")
     year_sequence: str | None = Field(default=None, alias="YearSequence", description="The Year Sequence for a Multi-Course Sequence")
     traditional_gender: str | None = Field(default=None, alias="TraditionalGender", description="(California only) The Gender a CTE course is 'Traditionally' for. Used for Carl Perkins Reporting. Informational only.")
-    nclb_bore_code: int | str | None = Field(default=None, alias="NCLBBoreCode", description="NCLB Bore Code")
-    nclb_bore_area1_code: int | str | None = Field(default=None, alias="NCLBBoreArea1Code", description="NCLB Bore Area 1")
-    nclb_bore_area2_code: int | str | None = Field(default=None, alias="NCLBBoreArea2Code", description="NCLB Bore Area 2")
+    nclb_core_code: int | str | None = Field(default=None, alias="NCLBCoreCode", description="NCLB Bore Code")
+    nclb_core_area1_code: int | str | None = Field(default=None, alias="NCLBCoreArea1Code", description="NCLB Bore Area 1")
+    nclb_core_area2_code: int | str | None = Field(default=None, alias="NCLBCoreArea2Code", description="NCLB Bore Area 2")
     content_group_code: int | str | None = Field(default=None, alias="ContentGroupCode", description="The Course Content Group field is used to link courses together that have the same content.")
     nces_code: int | str | None = Field(default=None, alias="NCESCode", description="This field is used to classify the content of the course for the National Center for Education Statistics.")
     cip_code: int | str | None = Field(default=None, alias="CIPCode", description="Classification of Instructional Programs code from the National Center for Education Statistics for use with adult education courses")
@@ -1242,9 +1434,9 @@ class SchedulingGetCourseInformationResponse(AeriesModel):
     revision_type_code: int | str | None = Field(default=None, alias="RevisionTypeCode", description="The type of revision that was made when the course framework was last revised.")
     inactive_date: str | None = Field(default=None, alias="InactiveDate", description="Date the Course was Inactivated")
     academic_weight: str | None = Field(default=None, alias="AcademicWeight", description="The Academic Weight field is available for use in 4 x 4 Block Scheduling. Valid values are 0-4. By assigning a value to each course the scheduler will attempt to balance the student’s work load for each semester.")
-    meets_algebra_requirement: int | str | None = Field(default=None, alias="MeetsAlgebraRequirement", description="Indicates that this course will count towards the Algebra I requirement set by the State")
+    meets_algebra_i_requirement: int | str | None = Field(default=None, alias="MeetsAlgebraIRequirement", description="Indicates that this course will count towards the Algebra I requirement set by the State")
     algebra_i_credit_required: int | str | None = Field(default=None, alias="AlgebraICreditRequired", description="The number of credits required to meet the Algebra I requirement.")
-    service_id: str | None = Field(default=None, alias="ServiceID", description="Service ID")
+    service_id_code: int | str | None = Field(default=None, alias="ServiceIDCode", description="Service ID")
     population_served_code: int | str | None = Field(default=None, alias="PopulationServedCode", description="Population Served")
     class_type_code: int | str | None = Field(default=None, alias="ClassTypeCode", description="Class Type")
     course_sequence_code: int | str | None = Field(default=None, alias="CourseSequenceCode", description="Course Sequence")
@@ -1309,6 +1501,10 @@ class SchedulingGetSectionFromSchedulingMasterScheduleResponse(AeriesModel):
     """Response model for `scheduling.get_section_from_scheduling_master_schedule`."""
     pass
 
+class SchedulingCreateSectionFromSchedulingMasterScheduleV4SchoolsSchoolCodeSchedulingSectionsResponse(AeriesModel):
+    """Response model for `scheduling.create_section_from_scheduling_master_schedule_v4_schools_school_code_scheduling_sections`."""
+    pass
+
 class SchedulingCreateSectionFromSchedulingMasterScheduleResponse(AeriesModel):
     """Response model for `scheduling.create_section_from_scheduling_master_schedule`."""
     pass
@@ -1321,12 +1517,13 @@ class GradebookGetGradebookInformationResponse(AeriesModel):
     gradebook_type: str | None = Field(default=None, alias="GradebookType", description="(not currently used)")
     linked_group: int | str | None = Field(default=None, alias="LinkedGroup", description="Linked Gradebooks group number. Gradebooks with the same number are considered linked together. A value of 0 is considered Ungrouped.")
     name: str | None = Field(default=None, alias="Name", description="The name of the gradebook as displayed throughout the system. This is typically the Course name; however, the teacher can modify the name.")
-    period: str | None = Field(default=None, alias="Period", description="The period associated with this gradebook.")
+    period: str | None = Field(default=None, alias="Period", description="The period associated with this gradebook. This value is text.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
     start_date: str | None = Field(default=None, alias="StartDate", description="The starting date of the gradebook. Usually the first day of the term associated with the gradebook.")
     teacher_email_address: str | None = Field(default=None, alias="TeacherEmailAddress", description="The teacher’s email address")
     teacher_name: str | None = Field(default=None, alias="TeacherName", description="The display name of the teacher. It may be different than teacher’s actual first and last name.")
     teacher_number: int | str | None = Field(default=None, alias="TeacherNumber", description="The school-based Aeries teacher number")
+    primary_staff_id: str | None = Field(default=None, alias="PrimaryStaffID", description="The district Staff ID of the gradebook’s primary teacher")
 
 class GradebookGetGradebookInformationSchoolsSchoolCodeSectionsSectionNumberGradebooksResponse(AeriesModel):
     """Response model for `gradebook.get_gradebook_information_schools_school_code_sections_section_number_gradebooks`."""
@@ -1336,12 +1533,13 @@ class GradebookGetGradebookInformationSchoolsSchoolCodeSectionsSectionNumberGrad
     gradebook_type: str | None = Field(default=None, alias="GradebookType", description="(not currently used)")
     linked_group: int | str | None = Field(default=None, alias="LinkedGroup", description="Linked Gradebooks group number. Gradebooks with the same number are considered linked together. A value of 0 is considered Ungrouped.")
     name: str | None = Field(default=None, alias="Name", description="The name of the gradebook as displayed throughout the system. This is typically the Course name; however, the teacher can modify the name.")
-    period: str | None = Field(default=None, alias="Period", description="The period associated with this gradebook.")
+    period: str | None = Field(default=None, alias="Period", description="The period associated with this gradebook. This value is text.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
     start_date: str | None = Field(default=None, alias="StartDate", description="The starting date of the gradebook. Usually the first day of the term associated with the gradebook.")
     teacher_email_address: str | None = Field(default=None, alias="TeacherEmailAddress", description="The teacher’s email address")
     teacher_name: str | None = Field(default=None, alias="TeacherName", description="The display name of the teacher. It may be different than teacher’s actual first and last name.")
     teacher_number: int | str | None = Field(default=None, alias="TeacherNumber", description="The school-based Aeries teacher number")
+    primary_staff_id: str | None = Field(default=None, alias="PrimaryStaffID", description="The district Staff ID of the gradebook’s primary teacher")
 
 class GradebookGetGradebookInformationGradebooksGradebookNumberResponse(AeriesModel):
     """Response model for `gradebook.get_gradebook_information_gradebooks_gradebook_number`."""
@@ -1351,12 +1549,13 @@ class GradebookGetGradebookInformationGradebooksGradebookNumberResponse(AeriesMo
     gradebook_type: str | None = Field(default=None, alias="GradebookType", description="(not currently used)")
     linked_group: int | str | None = Field(default=None, alias="LinkedGroup", description="Linked Gradebooks group number. Gradebooks with the same number are considered linked together. A value of 0 is considered Ungrouped.")
     name: str | None = Field(default=None, alias="Name", description="The name of the gradebook as displayed throughout the system. This is typically the Course name; however, the teacher can modify the name.")
-    period: str | None = Field(default=None, alias="Period", description="The period associated with this gradebook.")
+    period: str | None = Field(default=None, alias="Period", description="The period associated with this gradebook. This value is text.")
     school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
     start_date: str | None = Field(default=None, alias="StartDate", description="The starting date of the gradebook. Usually the first day of the term associated with the gradebook.")
     teacher_email_address: str | None = Field(default=None, alias="TeacherEmailAddress", description="The teacher’s email address")
     teacher_name: str | None = Field(default=None, alias="TeacherName", description="The display name of the teacher. It may be different than teacher’s actual first and last name.")
     teacher_number: int | str | None = Field(default=None, alias="TeacherNumber", description="The school-based Aeries teacher number")
+    primary_staff_id: str | None = Field(default=None, alias="PrimaryStaffID", description="The district Staff ID of the gradebook’s primary teacher")
 
 class GradebookGetAssignmentInformationResponse(AeriesModel):
     """Response model for `gradebook.get_assignment_information`."""
@@ -1381,6 +1580,7 @@ class GradebookGetAssignmentInformationResponse(AeriesModel):
     scores_visible_to_parents: str | None = Field(default=None, alias="ScoresVisibleToParents", description="The score is visible to parents and students in the Aeries Parent/Student Portal. Parents may see the assignment but not the score.")
     unique_id: int | str | None = Field(default=None, alias="UniqueID", description="The District-wide Unique ID for this assignment. The teacher has the ability to change the Assignment Number, but the Unique ID for an assignment will never change. Once the Unique ID is known, it can be used to guarantee that future API calls refer to the same assignment.")
     visible_to_parents: bool | None = Field(default=None, alias="VisibleToParents", description="The assignment is visible to parents and students in the Aeries Parent/Student Portal. Neither the score nor the assignment will be shown if this is False.")
+    is_final_assignment: bool | None = Field(default=None, alias="IsFinalAssignment", description="True if this is the final assignment for the gradebook")
 
 class GradebookGetAssignmentInformationAssignmentsUniqueIdResponse(AeriesModel):
     """Response model for `gradebook.get_assignment_information_assignments_unique_id`."""
@@ -1405,6 +1605,7 @@ class GradebookGetAssignmentInformationAssignmentsUniqueIdResponse(AeriesModel):
     scores_visible_to_parents: str | None = Field(default=None, alias="ScoresVisibleToParents", description="The score is visible to parents and students in the Aeries Parent/Student Portal. Parents may see the assignment but not the score.")
     unique_id: int | str | None = Field(default=None, alias="UniqueID", description="The District-wide Unique ID for this assignment. The teacher has the ability to change the Assignment Number, but the Unique ID for an assignment will never change. Once the Unique ID is known, it can be used to guarantee that future API calls refer to the same assignment.")
     visible_to_parents: bool | None = Field(default=None, alias="VisibleToParents", description="The assignment is visible to parents and students in the Aeries Parent/Student Portal. Neither the score nor the assignment will be shown if this is False.")
+    is_final_assignment: bool | None = Field(default=None, alias="IsFinalAssignment", description="True if this is the final assignment for the gradebook")
 
 class GradebookUpdateUpdatingAssignmentInformationResponse(AeriesModel):
     """Response model for `gradebook.update_updating_assignment_information`."""
@@ -1423,6 +1624,7 @@ class GradebookGetFinalMarkRangesResponse(AeriesModel):
     high_value: str | None = Field(default=None, alias="HighValue", description="High Value (informational only see note above)")
     low_value: str | None = Field(default=None, alias="LowValue", description="The Low Value for this range.")
     mark: str | None = Field(default=None, alias="Mark", description="The Mark assigned to this range ex. A, B+, etc.")
+    is_not_taught: bool | None = Field(default=None, alias="IsNotTaught", description="True if this mark means the subject was not taught")
 
 class GradebookGetGradebookStudentInformationResponse(AeriesModel):
     """Response model for `gradebook.get_gradebook_student_information`."""
@@ -1442,14 +1644,34 @@ class GradebookGetGradebookStudentInformationResponse(AeriesModel):
     student_last_name: str | None = Field(default=None, alias="StudentLastName", description="The student’s last name")
     student_middle_name: str | None = Field(default=None, alias="StudentMiddleName", description="The student’s middle name")
     student_number: int | str | None = Field(default=None, alias="StudentNumber", description="The school-based Student Number for this student")
-    student_sex: int | str | None = Field(default=None, alias="StudentSex", description="The student's sex or gender (May be M or F or another coded value for non-binary gender identifications)")
+    student_gender: int | str | None = Field(default=None, alias="StudentGender", description="The student’s gender (M, F, or another coded value for non-binary gender identifications). Earlier API versions returned this as StudentSex (STU.SX).")
+
+class GradebookGetGradebookStudentInformationStudentIdResponse(AeriesModel):
+    """Response model for `gradebook.get_gradebook_student_information_student_id`."""
+    current_mark: str | None = Field(default=None, alias="CurrentMark", description="The student’s overall current mark for this gradebook.")
+    current_percentage: str | None = Field(default=None, alias="CurrentPercentage", description="The student’s overall current percentage for this gradebook.")
+    current_term: str | None = Field(default=None, alias="CurrentTerm", description="The term that this mark applies to. Usually F, S, Y, 1, 2, 3, or 4.")
+    custom_sort_order: str | None = Field(default=None, alias="CustomSortOrder", description="A custom sort order that a teacher can assign to sort students in their gradebook.")
+    end_date: str | None = Field(default=None, alias="EndDate", description="The student’s end date for this gradebook. Normally the last day of the term unless the student dropped the class at an earlier date.")
+    high_assignment_number: int | str | None = Field(default=None, alias="HighAssignmentNumber", description="(no longer used)")
+    inactive_tag: str | None = Field(default=None, alias="InactiveTag", description="Is the student inactive in this gradebook")
+    low_assignment_number: int | str | None = Field(default=None, alias="LowAssignmentNumber", description="(no longer used)")
+    student_id: str | None = Field(default=None, alias="StudentID", description="The Permanent ID of this student")
+    school_code: int | str | None = Field(default=None, alias="SchoolCode", description="The Aeries school code")
+    start_date: str | None = Field(default=None, alias="StartDate", description="The student’s beginning date for this gradebook. Normally the first day of the term unless the student enrolled in the class at a later date.")
+    student_first_name: str | None = Field(default=None, alias="StudentFirstName", description="The student’s first name")
+    student_grade_level: str | None = Field(default=None, alias="StudentGradeLevel", description="The student’s grade level")
+    student_last_name: str | None = Field(default=None, alias="StudentLastName", description="The student’s last name")
+    student_middle_name: str | None = Field(default=None, alias="StudentMiddleName", description="The student’s middle name")
+    student_number: int | str | None = Field(default=None, alias="StudentNumber", description="The school-based Student Number for this student")
+    student_gender: int | str | None = Field(default=None, alias="StudentGender", description="The student’s gender (M, F, or another coded value for non-binary gender identifications). Earlier API versions returned this as StudentSex (STU.SX).")
 
 class GradebookGetAssignmentScoresResponse(AeriesModel):
     """Response model for `gradebook.get_assignment_scores`."""
     assignment_number: int | str | None = Field(default=None, alias="AssignmentNumber", description="The specific Assignment Number")
     date_completed: str | None = Field(default=None, alias="DateCompleted", description="The date the student completed/submitted the assignment")
     gradebook_number: int | str | None = Field(default=None, alias="GradebookNumber", description="The specific Aeries Gradebook Number")
-    is_missing: int | str | None = Field(default=None, alias="IsMissing", description="Indicates whether this counts as a missing assignment for the student. Typically, this will be true under the following conditions: The student is not permanently excused from the assignment The student has no mark entered on the assignment The Grading Completed flag for the assignment is set to true")
+    is_missing: int | str | None = Field(default=None, alias="IsMissing", description="Indicates whether this counts as a missing assignment for the student. Typically, this will be true under the following conditions: The student is not permanently excused from the assignment The student has no mark entered on the assignment The Grading Completed flag for the assignment is set to true It can also be true when the mark is one of the gradebook’s custom Missing marks, or a temporarily excused mark on an assignment with Grading Completed set to true.")
     is_rule_replacing_score: str | None = Field(default=None, alias="IsRuleReplacingScore", description="Indicates whether a Gradebook Rule will replace this student’s actual score in the overall grade calculation. Gradebook Rules can be set by the teacher for each Gradebook. For example: drop the lowest score in the Quiz category and replace it with the average of remaining scores in the Quiz category.")
     mark: str | None = Field(default=None, alias="Mark", description="The mark entered for the student on this assignment. Usually numeric, but there are special marks such as “NA” (not applicable; i.e., excused) and “TX” (temporarily excused). Also, if a Narrative Grade set is used, the mark from the Narrative Grade set will display here. Also, marks can be expressed as a percentage such as 95%.")
     number_correct: int | str | None = Field(default=None, alias="NumberCorrect", description="The number of questions (or points) the student answered correctly.")
@@ -1466,7 +1688,7 @@ class GradebookGetAssignmentScoresAssignmentsUniqueIdScoresStudentIdResponse(Aer
     assignment_number: int | str | None = Field(default=None, alias="AssignmentNumber", description="The specific Assignment Number")
     date_completed: str | None = Field(default=None, alias="DateCompleted", description="The date the student completed/submitted the assignment")
     gradebook_number: int | str | None = Field(default=None, alias="GradebookNumber", description="The specific Aeries Gradebook Number")
-    is_missing: int | str | None = Field(default=None, alias="IsMissing", description="Indicates whether this counts as a missing assignment for the student. Typically, this will be true under the following conditions: The student is not permanently excused from the assignment The student has no mark entered on the assignment The Grading Completed flag for the assignment is set to true")
+    is_missing: int | str | None = Field(default=None, alias="IsMissing", description="Indicates whether this counts as a missing assignment for the student. Typically, this will be true under the following conditions: The student is not permanently excused from the assignment The student has no mark entered on the assignment The Grading Completed flag for the assignment is set to true It can also be true when the mark is one of the gradebook’s custom Missing marks, or a temporarily excused mark on an assignment with Grading Completed set to true.")
     is_rule_replacing_score: str | None = Field(default=None, alias="IsRuleReplacingScore", description="Indicates whether a Gradebook Rule will replace this student’s actual score in the overall grade calculation. Gradebook Rules can be set by the teacher for each Gradebook. For example: drop the lowest score in the Quiz category and replace it with the average of remaining scores in the Quiz category.")
     mark: str | None = Field(default=None, alias="Mark", description="The mark entered for the student on this assignment. Usually numeric, but there are special marks such as “NA” (not applicable; i.e., excused) and “TX” (temporarily excused). Also, if a Narrative Grade set is used, the mark from the Narrative Grade set will display here. Also, marks can be expressed as a percentage such as 95%.")
     number_correct: int | str | None = Field(default=None, alias="NumberCorrect", description="The number of questions (or points) the student answered correctly.")
@@ -1486,6 +1708,102 @@ class GradebookCreateUpdatingAssignmentScoresAssignmentsUniqueIdScoresResponse(A
     """Response model for `gradebook.create_updating_assignment_scores_assignments_unique_id_scores`."""
     pass
 
+class AlertsCreateAlertsResponse(AeriesModel):
+    """Response model for `alerts.create_alerts`."""
+    school_code: int | str | None = Field(default=None, alias="SchoolCode", description="Aeries School Code")
+    student_number: int | str | None = Field(default=None, alias="StudentNumber", description="Student Number. Used only to look up the StudentId when StudentId isn’t sent; it is not stored.")
+    student_id: str | None = Field(default=None, alias="StudentId", description="Permanent ID")
+    other_id: str | None = Field(default=None, alias="OtherId", description="Accepted but not currently used.")
+    recipient_id: int | str | None = Field(default=None, alias="RecipientId", description="Recipient ID - Aeries Account ID, depending on User Type is matched to: UGN PWA/PWS")
+    recipient_type: str | None = Field(default=None, alias="RecipientType", description="User Type Parent Student Teacher User REQUIRED. Values are case-sensitive.")
+    page_id: str | None = Field(default=None, alias="PageId", description="Page ID - See Documentation")
+    comment: str | None = Field(default=None, alias="Comment", description="REQUIRED. The alert text.")
+    alert_type: int | str | None = Field(default=None, alias="AlertType", description="'Alert', 'ActionAlert', or 'Report' (case-sensitive). Stored as a number: 1 = Alert, 2 = ActionAlert, 3 = Report.")
+
+class SchedulingListCourseRequestsResponse(AeriesModel):
+    """Response model for `scheduling.list_course_requests`."""
+    pass
+
+class SchedulingListStudentCourseRequestsResponse(AeriesModel):
+    """Response model for `scheduling.list_student_course_requests`."""
+    pass
+
+class SchedulingCreateStudentCourseRequestResponse(AeriesModel):
+    """Response model for `scheduling.create_student_course_request`."""
+    pass
+
+class SchedulingUpdateSectionResponse(AeriesModel):
+    """Response model for `scheduling.update_section`."""
+    pass
+
+class SchedulingDeleteSectionResponse(AeriesModel):
+    """Response model for `scheduling.delete_section`."""
+    pass
+
+class SchedulingCreateAlternateCourseRequestResponse(AeriesModel):
+    """Response model for `scheduling.create_alternate_course_request`."""
+    pass
+
+class SchedulingUpdateStudentCourseRequestResponse(AeriesModel):
+    """Response model for `scheduling.update_student_course_request`."""
+    pass
+
+class SchedulingDeleteStudentCourseRequestResponse(AeriesModel):
+    """Response model for `scheduling.delete_student_course_request`."""
+    pass
+
+class SchedulingListAlternateCourseRequestsResponse(AeriesModel):
+    """Response model for `scheduling.list_alternate_course_requests`."""
+    pass
+
+class SchedulingUpdateAlternateCourseRequestResponse(AeriesModel):
+    """Response model for `scheduling.update_alternate_course_request`."""
+    pass
+
+class SchedulingDeleteAlternateCourseRequestResponse(AeriesModel):
+    """Response model for `scheduling.delete_alternate_course_request`."""
+    pass
+
+class StaffListDataChangesResponse(AeriesModel):
+    """Response model for `staff.list_data_changes`."""
+    pass
+
+class SchedulingListStudentClassScheduleResponse(AeriesModel):
+    """Response model for `scheduling.list_student_class_schedule`."""
+    pass
+
+class StaffListTeachersResponse(AeriesModel):
+    """Response model for `staff.list_teachers`."""
+    pass
+
+class StaffListTeacherBridgeResponse(AeriesModel):
+    """Response model for `staff.list_teacher_bridge`."""
+    pass
+
+class StudentsUpdateContactResponse(AeriesModel):
+    """Response model for `students.update_contact`."""
+    pass
+
+class StudentsListAvailableTestsResponse(AeriesModel):
+    """Response model for `students.list_available_tests`."""
+    pass
+
+class StudentsDeleteContactResponse(AeriesModel):
+    """Response model for `students.delete_contact`."""
+    pass
+
+class StudentsUpdateTestScoresResponse(AeriesModel):
+    """Response model for `students.update_test_scores`."""
+    pass
+
+class StudentsUpdateSchoolSupplementalResponse(AeriesModel):
+    """Response model for `students.update_school_supplemental`."""
+    pass
+
+class GradesUpdateGradesResponse(AeriesModel):
+    """Response model for `grades.update_grades`."""
+    pass
+
 MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "SchoolsGetAeriesInstallationInformationResponse": SchoolsGetAeriesInstallationInformationResponse,
     "SchoolsGetSchoolInformationResponse": SchoolsGetSchoolInformationResponse,
@@ -1496,12 +1814,14 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "SchoolsGetAbsenceCodesResponse": SchoolsGetAbsenceCodesResponse,
     "SchoolsGetCodeSetsResponse": SchoolsGetCodeSetsResponse,
     "PreEnrollmentPreEnrollStudentResponse": PreEnrollmentPreEnrollStudentResponse,
+    "PreEnrollmentPreEnrollStudentToAChosenSchoolResponse": PreEnrollmentPreEnrollStudentToAChosenSchoolResponse,
     "PreEnrollmentPreEnrollInactiveStudentResponse": PreEnrollmentPreEnrollInactiveStudentResponse,
     "StudentsGetStudentInformationResponse": StudentsGetStudentInformationResponse,
     "StudentsGetStudentInformationGradeGradeLevelResponse": StudentsGetStudentInformationGradeGradeLevelResponse,
     "StudentsGetStudentInformationSnStudentNumberResponse": StudentsGetStudentInformationSnStudentNumberResponse,
     "StudentsCreateStudentInformationCreateResponse": StudentsCreateStudentInformationCreateResponse,
     "StudentsCreateStudentInformationUpdateResponse": StudentsCreateStudentInformationUpdateResponse,
+    "StudentsCreateStudentInformationUpdateSchoolsSchoolCodeUpdateStudentStudentIdResponse": StudentsCreateStudentInformationUpdateSchoolsSchoolCodeUpdateStudentStudentIdResponse,
     "StudentsCreateUpdateAddressResponse": StudentsCreateUpdateAddressResponse,
     "StudentsGetStudentInformationExtendedResponse": StudentsGetStudentInformationExtendedResponse,
     "StudentsGetStudentInformationExtendedGradeGradeLevelExtendedResponse": StudentsGetStudentInformationExtendedGradeGradeLevelExtendedResponse,
@@ -1511,7 +1831,6 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "StudentsCreateContactsCreateResponse": StudentsCreateContactsCreateResponse,
     "StudentsGetProgramsResponse": StudentsGetProgramsResponse,
     "StudentsGetTestScoresResponse": StudentsGetTestScoresResponse,
-    "StudentsGetUpdateTestScoresResponse": StudentsGetUpdateTestScoresResponse,
     "StudentsGetCollegeEntranceTestScoresResponse": StudentsGetCollegeEntranceTestScoresResponse,
     "StudentsGetAssertiveDisciplineResponse": StudentsGetAssertiveDisciplineResponse,
     "StudentsGetDisciplineResponse": StudentsGetDisciplineResponse,
@@ -1520,8 +1839,8 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "StudentsGetFeesAndFinesResponse": StudentsGetFeesAndFinesResponse,
     "StudentsGetStudentPictureResponse": StudentsGetStudentPictureResponse,
     "StudentsGetStudentGroupsResponse": StudentsGetStudentGroupsResponse,
+    "StudentsGetMedicalInsuranceInformationResponse": StudentsGetMedicalInsuranceInformationResponse,
     "GradesGetStudentGpAsResponse": GradesGetStudentGpAsResponse,
-    "GradesGetStudentGradesResponse": GradesGetStudentGradesResponse,
     "GradesGetStudentReportCardsResponse": GradesGetStudentReportCardsResponse,
     "GradesGetSchoolReportCardMarkingPeriodsResponse": GradesGetSchoolReportCardMarkingPeriodsResponse,
     "GradesGetSchoolGraduationRequirementsResponse": GradesGetSchoolGraduationRequirementsResponse,
@@ -1529,6 +1848,9 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "GradesGetStudentGraduationStatusSummaryGradeGradeLevelResponse": GradesGetStudentGraduationStatusSummaryGradeGradeLevelResponse,
     "GradesGetStudentTranscriptsResponse": GradesGetStudentTranscriptsResponse,
     "GradesGetValidMarksResponse": GradesGetValidMarksResponse,
+    "GradesGetStandardsBasedValidMarksAndGradesResponse": GradesGetStandardsBasedValidMarksAndGradesResponse,
+    "GradesGetStandardsBasedValidMarksAndGradesStandardsbasedgradesResponse": GradesGetStandardsBasedValidMarksAndGradesStandardsbasedgradesResponse,
+    "GradesCreateStandardsBasedValidMarksAndGradesStandardsbasedgradesResponse": GradesCreateStandardsBasedValidMarksAndGradesStandardsbasedgradesResponse,
     "AttendanceGetStudentEnrollmentHistoryResponse": AttendanceGetStudentEnrollmentHistoryResponse,
     "AttendanceGetStudentEnrollmentHistoryYearAcademicYearResponse": AttendanceGetStudentEnrollmentHistoryYearAcademicYearResponse,
     "AttendanceGetStudentEnrollmentHistorySchoolsSchoolCodeEnrollmentStudentIdResponse": AttendanceGetStudentEnrollmentHistorySchoolsSchoolCodeEnrollmentStudentIdResponse,
@@ -1541,6 +1863,7 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "AttendanceGetAttendanceHistoryAttendanceCodesResponse": AttendanceGetAttendanceHistoryAttendanceCodesResponse,
     "AttendanceGetAttendanceHistoryAttendanceCodesYearYearResponse": AttendanceGetAttendanceHistoryAttendanceCodesYearYearResponse,
     "StaffGetStaffInformationResponse": StaffGetStaffInformationResponse,
+    "StaffGetStaffInformationHridHridResponse": StaffGetStaffInformationHridHridResponse,
     "StaffCreateStaffInformationCreateResponse": StaffCreateStaffInformationCreateResponse,
     "StaffUpdateStaffInformationUpdateResponse": StaffUpdateStaffInformationUpdateResponse,
     "SchedulingGetCourseInformationResponse": SchedulingGetCourseInformationResponse,
@@ -1551,6 +1874,7 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "SchedulingGetSectionClassRosterResponse": SchedulingGetSectionClassRosterResponse,
     "SchedulingGetSectionClassRosterDataChangesResponse": SchedulingGetSectionClassRosterDataChangesResponse,
     "SchedulingGetSectionFromSchedulingMasterScheduleResponse": SchedulingGetSectionFromSchedulingMasterScheduleResponse,
+    "SchedulingCreateSectionFromSchedulingMasterScheduleV4SchoolsSchoolCodeSchedulingSectionsResponse": SchedulingCreateSectionFromSchedulingMasterScheduleV4SchoolsSchoolCodeSchedulingSectionsResponse,
     "SchedulingCreateSectionFromSchedulingMasterScheduleResponse": SchedulingCreateSectionFromSchedulingMasterScheduleResponse,
     "GradebookGetGradebookInformationResponse": GradebookGetGradebookInformationResponse,
     "GradebookGetGradebookInformationSchoolsSchoolCodeSectionsSectionNumberGradebooksResponse": GradebookGetGradebookInformationSchoolsSchoolCodeSectionsSectionNumberGradebooksResponse,
@@ -1562,8 +1886,31 @@ MODEL_REGISTRY: dict[str, type[AeriesModel]] = {
     "GradebookCreateInsertingANewAssignmentResponse": GradebookCreateInsertingANewAssignmentResponse,
     "GradebookGetFinalMarkRangesResponse": GradebookGetFinalMarkRangesResponse,
     "GradebookGetGradebookStudentInformationResponse": GradebookGetGradebookStudentInformationResponse,
+    "GradebookGetGradebookStudentInformationStudentIdResponse": GradebookGetGradebookStudentInformationStudentIdResponse,
     "GradebookGetAssignmentScoresResponse": GradebookGetAssignmentScoresResponse,
     "GradebookGetAssignmentScoresAssignmentsUniqueIdScoresStudentIdResponse": GradebookGetAssignmentScoresAssignmentsUniqueIdScoresStudentIdResponse,
     "GradebookCreateUpdatingAssignmentScoresResponse": GradebookCreateUpdatingAssignmentScoresResponse,
     "GradebookCreateUpdatingAssignmentScoresAssignmentsUniqueIdScoresResponse": GradebookCreateUpdatingAssignmentScoresAssignmentsUniqueIdScoresResponse,
+    "AlertsCreateAlertsResponse": AlertsCreateAlertsResponse,
+    "SchedulingListCourseRequestsResponse": SchedulingListCourseRequestsResponse,
+    "SchedulingListStudentCourseRequestsResponse": SchedulingListStudentCourseRequestsResponse,
+    "SchedulingCreateStudentCourseRequestResponse": SchedulingCreateStudentCourseRequestResponse,
+    "SchedulingUpdateSectionResponse": SchedulingUpdateSectionResponse,
+    "SchedulingDeleteSectionResponse": SchedulingDeleteSectionResponse,
+    "SchedulingCreateAlternateCourseRequestResponse": SchedulingCreateAlternateCourseRequestResponse,
+    "SchedulingUpdateStudentCourseRequestResponse": SchedulingUpdateStudentCourseRequestResponse,
+    "SchedulingDeleteStudentCourseRequestResponse": SchedulingDeleteStudentCourseRequestResponse,
+    "SchedulingListAlternateCourseRequestsResponse": SchedulingListAlternateCourseRequestsResponse,
+    "SchedulingUpdateAlternateCourseRequestResponse": SchedulingUpdateAlternateCourseRequestResponse,
+    "SchedulingDeleteAlternateCourseRequestResponse": SchedulingDeleteAlternateCourseRequestResponse,
+    "StaffListDataChangesResponse": StaffListDataChangesResponse,
+    "SchedulingListStudentClassScheduleResponse": SchedulingListStudentClassScheduleResponse,
+    "StaffListTeachersResponse": StaffListTeachersResponse,
+    "StaffListTeacherBridgeResponse": StaffListTeacherBridgeResponse,
+    "StudentsUpdateContactResponse": StudentsUpdateContactResponse,
+    "StudentsListAvailableTestsResponse": StudentsListAvailableTestsResponse,
+    "StudentsDeleteContactResponse": StudentsDeleteContactResponse,
+    "StudentsUpdateTestScoresResponse": StudentsUpdateTestScoresResponse,
+    "StudentsUpdateSchoolSupplementalResponse": StudentsUpdateSchoolSupplementalResponse,
+    "GradesUpdateGradesResponse": GradesUpdateGradesResponse,
 }

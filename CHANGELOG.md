@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Refresh the Aeries contract from the current upstream articles: 108
+  operations, up from 79, including a new `alerts` namespace and the scheduling
+  course-request and section, staff, contact, supplemental and test-score
+  writes.
+- Deprecate `grades.get_student_grades` and `students.get_update_test_scores`.
+  Both sent GET to endpoints Aeries documents only as POST. They now warn with
+  `DeprecationWarning` and forward to `grades.update_grades` and
+  `students.update_test_scores`, which send the documented POST request. The
+  old names will be removed in a future release.
+
 - Fix two failing GitHub Actions workflows: the live workflow gated its job on
   the `secrets` context, which is unavailable in a job-level `if` and made the
   file invalid, and the pages workflow deployed on a `v*` tag, which the

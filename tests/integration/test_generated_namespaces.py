@@ -69,6 +69,25 @@ def test_every_generated_sync_method_works_without_extra_params() -> None:
     assert fake_client.calls
 
 
+def test_generated_methods_pass_first_class_query_parameters() -> None:
+    """Generated wrappers should pass documented query filters without extra_params."""
+
+    fake_client = RecordingClient()
+    namespace_type = NAMESPACE_REGISTRY["students"]
+    namespace = namespace_type(fake_client)
+
+    namespace.get_student_information(
+        school_code=994,
+        student_id=99400001,
+        starting_record=1,
+        ending_record=10,
+    )
+
+    operation_id, kwargs = fake_client.calls[-1]
+    assert operation_id == "students.get_student_information"
+    assert kwargs["params"] == {"StartingRecord": 1, "EndingRecord": 10}
+
+
 @pytest.mark.asyncio
 async def test_every_generated_async_method_calls_the_expected_operation() -> None:
     """All generated async wrappers should delegate to `_call_operation`."""

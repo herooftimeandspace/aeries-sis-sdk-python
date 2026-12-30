@@ -115,18 +115,20 @@ class AttendanceAsyncNamespace:
             params.update(extra_params)
         return await self._client._call_operation("attendance.get_attendance_history_summary_year_year", path_params=path_params, params=params, headers=headers, database_year=database_year, timeout=timeout)
 
-    async def get_student_attendance(self, school_code: str | int, student_id: str | int, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None) -> Any:
+    async def get_student_attendance(self, school_code: str | int, student_id: str | int, start_date: str | int | None = None, end_date: str | int | None = None, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None) -> Any:
         """Call the Aeries `Student Attendance` endpoint.
 
         Security area: "Attendance"
 
         Notes:
         - This end point will return detailed student attendance data for the selected school.
-        - An “AttendanceDay” is only returned if the student has an attendance code for that day or for at least one period in that day. For negative attendance schools, it is normal for many days to be “missing” from student attendance results because no attendance code is entered when the student is present for the day or period.
+        - An “AttendanceDay” is only returned if the student has an attendance code for that day or for at least one period in that day, or if the day has an ADA make-up code or Attendance Recovery minutes. For negative attendance schools, it is normal for many days to be “missing” from student attendance results because no attendance code is entered when the student is present for the day or period.
+        - Days are returned only while the student is enrolled in the selected school. For Flex schools, only days in the current school year are returned.
+        - For Flex schools, a student with no attendance days may be returned with an empty “AttendanceDays” list. For traditional schools, that student is left out of the results.
 
         """
         path_params: dict[str, Any] = {"SchoolCode": school_code, "StudentID": student_id}
-        params: dict[str, Any] = {}
+        params: dict[str, Any] = {"StartDate": start_date, "EndDate": end_date}
         if extra_params:
             params.update(extra_params)
         return await self._client._call_operation("attendance.get_student_attendance", path_params=path_params, params=params, headers=headers, database_year=database_year, timeout=timeout)
@@ -137,7 +139,7 @@ class AttendanceAsyncNamespace:
         Security area: "Enrollment History"
 
         Notes:
-        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and should be limited to a specific academic year.
+        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and to a specific academic year.
 
         """
         path_params: dict[str, Any] = {"StudentID": student_id}
@@ -152,7 +154,7 @@ class AttendanceAsyncNamespace:
         Security area: "Enrollment History"
 
         Notes:
-        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and should be limited to a specific academic year.
+        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and to a specific academic year.
 
         """
         path_params: dict[str, Any] = {"SchoolCode": school_code, "StudentID": student_id}
@@ -167,7 +169,7 @@ class AttendanceAsyncNamespace:
         Security area: "Enrollment History"
 
         Notes:
-        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and should be limited to a specific academic year.
+        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and to a specific academic year.
 
         """
         path_params: dict[str, Any] = {"SchoolCode": school_code, "StudentID": student_id, "AcademicYear": academic_year}
@@ -182,7 +184,7 @@ class AttendanceAsyncNamespace:
         Security area: "Enrollment History"
 
         Notes:
-        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and should be limited to a specific academic year.
+        - This end point will return the enrollment history for one or all students. It can be limited to a specific school code and to a specific academic year.
 
         """
         path_params: dict[str, Any] = {"StudentID": student_id, "AcademicYear": academic_year}

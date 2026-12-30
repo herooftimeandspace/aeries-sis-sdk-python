@@ -45,12 +45,20 @@ HEADING_MAP = {
     "errors": "errors",
     "request body": "request_body",
 }
+# Parsed operations dropped from the contract. `get_update_test_scores` is a
+# GET to a POST-only endpoint (replaced by `update_test_scores`), and
+# `create_student_grades` duplicates `update_grades` on POST
+# /api/v5/schools/{SchoolCode}/grades, which Aeries documents as an update.
+SKIPPED_OPERATION_IDS = {
+    "grades.create_student_grades",
+    "students.get_update_test_scores",
+}
 PARAM_LINE_PATTERN = re.compile(
     r"(?P<name>[A-Za-z][A-Za-z0-9_]*)\s*\((?P<required>required|optional)\)\s*[\u2013-]\s*(?P<description>.+)",
     re.IGNORECASE,
 )
 PATH_LINE_PATTERN = re.compile(
-    r"^(?:(GET|POST|PUT|DELETE)\s+)?(?P<path>/api/v5[^\s]*)\s*(?P<description>.*)$",
+    r"^(?:(GET|POST|PUT|DELETE)\s+)?(?P<path>/?api/v[2-5][^\s]*)\s*(?P<description>.*)$",
     re.IGNORECASE,
 )
 
@@ -308,9 +316,12 @@ def operation_variants(url_lines: list[str]) -> list[dict[str, str]]:
     for line in url_lines:
         match = PATH_LINE_PATTERN.match(line)
         if match:
+            path_template = match.group("path")
+            if not path_template.startswith("/"):
+                path_template = f"/{path_template}"
             current = {
                 "method": (match.group(1) or "GET").upper(),
-                "path_template": match.group("path"),
+                "path_template": path_template,
                 "description": match.group("description").strip(),
             }
             variants.append(current)
@@ -318,6 +329,28 @@ def operation_variants(url_lines: list[str]) -> list[dict[str, str]]:
         if current is not None:
             current["description"] = f'{current["description"]} {line}'.strip()
     return variants
+
+
+def with_global_database_year(
+    parameters: list[ContractParameter],
+) -> list[ContractParameter]:
+    """Return query parameters plus the global Aeries DatabaseYear selector."""
+
+    if any(parameter.name == "DatabaseYear" for parameter in parameters):
+        return parameters
+    return [
+        *parameters,
+        ContractParameter(
+            name="DatabaseYear",
+            python_name="database_year",
+            location="query",
+            required=False,
+            description=(
+                "Optional Aeries database year selector documented on the "
+                "request-building page."
+            ),
+        ),
+    ]
 
 
 def base_method_name(section_title: str, method: str) -> str:
@@ -420,6 +453,342 @@ def build_request_defaults(meta_source: ContractSource, html: str) -> dict[str, 
     }
 
 
+def manual_parameter(name: str, *, location: str, required: bool = True) -> ContractParameter:
+    """Create a manual parameter for endpoint fragments the article parser cannot infer."""
+
+    return ContractParameter(
+        name=name,
+        python_name=snake_case(name),
+        location=location,  # type: ignore[arg-type]
+        required=required,
+        description=f"{location.title()} parameter documented by the Aeries support article.",
+    )
+
+
+def manual_operation(
+    *,
+    operation_id: str,
+    category: str,
+    title: str,
+    method: str,
+    path_template: str,
+    source_key: str,
+    source_url: str,
+    response_kind: str,
+    path_parameters: list[str],
+    query_parameters: list[str] | None = None,
+    side_effect: bool | None = None,
+) -> ContractOperation:
+    """Build one stable operation for doc sections that are not consistently structured."""
+
+    python_name = operation_id.split(".", 1)[1]
+    query = [
+        manual_parameter(name, location="query", required=False)
+        for name in (query_parameters or [])
+    ]
+    return ContractOperation(
+        operation_id=operation_id,
+        category=category,
+        section_title=title,
+        python_name=python_name,
+        summary=title,
+        source_key=source_key,
+        source_url=source_url,
+        method=method,  # type: ignore[arg-type]
+        path_template=path_template,
+        security_area=None,
+        side_effect=(method != "GET") if side_effect is None else side_effect,
+        response_kind=response_kind,  # type: ignore[arg-type]
+        response_model_name=pascal_case(f"{category} {python_name} response"),
+        path_parameters=[
+            manual_parameter(name, location="path") for name in path_parameters
+        ],
+        query_parameters=with_global_database_year(query),
+        field_docs=[],
+        notes=["Manually normalized because the upstream article section is not machine-regular."],
+        errors=[],
+        examples=[],
+    )
+
+
+def add_manual_operations(document: ContractDocument) -> None:
+    """Add documented operations missed by the HTML section parser."""
+
+    source_urls = {source.key: source.url for source in document.sources}
+    manual = [
+        manual_operation(
+            operation_id="scheduling.list_course_requests",
+            category="scheduling",
+            title="Student Course Requests",
+            method="GET",
+            path_template="/api/v5/schools/{SchoolCode}/scheduling/courserequests",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="list",
+            path_parameters=["SchoolCode"],
+        ),
+        manual_operation(
+            operation_id="scheduling.list_student_course_requests",
+            category="scheduling",
+            title="Student Course Requests",
+            method="GET",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/courserequests/{SequenceNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="list",
+            path_parameters=["SchoolCode", "StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.create_student_course_request",
+            category="scheduling",
+            title="Student Course Requests - Create",
+            method="POST",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/courserequests",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="object",
+            path_parameters=["SchoolCode", "StudentID"],
+        ),
+        manual_operation(
+            operation_id="scheduling.update_section",
+            category="scheduling",
+            title="Section (from Scheduling Master Schedule) - Update",
+            method="PUT",
+            path_template="/api/v5/schools/{SchoolCode}/scheduling/sections/{SectionNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="object",
+            path_parameters=["SchoolCode", "SectionNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.delete_section",
+            category="scheduling",
+            title="Section (from Scheduling Master Schedule) - Delete",
+            method="DELETE",
+            path_template="/api/v5/schools/{SchoolCode}/scheduling/sections/{SectionNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="scalar",
+            path_parameters=["SchoolCode", "SectionNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.create_alternate_course_request",
+            category="scheduling",
+            title="Alternate Course Requests - Create",
+            method="POST",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/alternatecourserequests",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="object",
+            path_parameters=["SchoolCode", "StudentID"],
+        ),
+        manual_operation(
+            operation_id="scheduling.update_student_course_request",
+            category="scheduling",
+            title="Student Course Requests - Update",
+            method="PUT",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/courserequests/{SequenceNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="object",
+            path_parameters=["SchoolCode", "StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.delete_student_course_request",
+            category="scheduling",
+            title="Student Course Requests - Delete",
+            method="DELETE",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/courserequests/{SequenceNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="scalar",
+            path_parameters=["SchoolCode", "StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.list_alternate_course_requests",
+            category="scheduling",
+            title="Student Alternate Course Requests",
+            method="GET",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/alternatecourserequests/{SequenceNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="list",
+            path_parameters=["SchoolCode", "StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.update_alternate_course_request",
+            category="scheduling",
+            title="Alternate Course Requests - Update",
+            method="PUT",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/alternatecourserequests/{SequenceNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="object",
+            path_parameters=["SchoolCode", "StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="scheduling.delete_alternate_course_request",
+            category="scheduling",
+            title="Alternate Course Requests - Delete",
+            method="DELETE",
+            path_template="/api/v5/schools/{SchoolCode}/students/{StudentID}/alternatecourserequests/{SequenceNumber}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="scalar",
+            path_parameters=["SchoolCode", "StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="staff.list_data_changes",
+            category="staff",
+            title="Staff Data Changes",
+            method="GET",
+            path_template="/api/v5/StaffDataChanges/{Year}/{Month}/{Day}/{Hour}/{Minute}",
+            source_key="staff_endpoints",
+            source_url=source_urls["staff_endpoints"],
+            response_kind="list",
+            path_parameters=["Year", "Month", "Day", "Hour", "Minute"],
+        ),
+        manual_operation(
+            operation_id="scheduling.list_student_class_schedule",
+            category="scheduling",
+            title="Student Class Schedule",
+            method="GET",
+            path_template="/api/v5/schools/{SchoolCode}/classes/{StudentID}",
+            source_key="scheduling_endpoints",
+            source_url=source_urls["scheduling_endpoints"],
+            response_kind="list",
+            path_parameters=["SchoolCode", "StudentID"],
+        ),
+        manual_operation(
+            operation_id="staff.list_teachers",
+            category="staff",
+            title="Teacher Information",
+            method="GET",
+            path_template="/api/v5/schools/{SchoolCode}/teachers/{TeacherNumber}",
+            source_key="staff_endpoints",
+            source_url=source_urls["staff_endpoints"],
+            response_kind="list",
+            path_parameters=["SchoolCode", "TeacherNumber"],
+        ),
+        manual_operation(
+            operation_id="staff.list_teacher_bridge",
+            category="staff",
+            title="Staff Teacher Bridge",
+            method="GET",
+            path_template="/api/v5/staff/{StaffID}/teachers",
+            source_key="staff_endpoints",
+            source_url=source_urls["staff_endpoints"],
+            response_kind="list",
+            path_parameters=["StaffID"],
+        ),
+        manual_operation(
+            operation_id="students.update_contact",
+            category="students",
+            title="Update Contact",
+            method="POST",
+            path_template="/api/v5/UpdateContact/{StudentID}/{SequenceNumber}",
+            source_key="student_endpoints",
+            source_url=source_urls["student_endpoints"],
+            response_kind="object",
+            path_parameters=["StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="students.list_available_tests",
+            category="students",
+            title="Available Tests",
+            method="GET",
+            path_template="/api/v5/testing/availabletests",
+            source_key="student_endpoints",
+            source_url=source_urls["student_endpoints"],
+            response_kind="list",
+            path_parameters=[],
+        ),
+        manual_operation(
+            operation_id="students.delete_contact",
+            category="students",
+            title="Delete Contact",
+            method="DELETE",
+            path_template="/api/v5/DeleteContact/{StudentID}/{SequenceNumber}",
+            source_key="student_endpoints",
+            source_url=source_urls["student_endpoints"],
+            response_kind="scalar",
+            path_parameters=["StudentID", "SequenceNumber"],
+        ),
+        manual_operation(
+            operation_id="students.update_test_scores",
+            category="students",
+            title="Update Test Scores",
+            method="POST",
+            path_template="/api/v5/testing/UpdateScores",
+            source_key="student_endpoints",
+            source_url=source_urls["student_endpoints"],
+            response_kind="list",
+            path_parameters=[],
+        ),
+        manual_operation(
+            operation_id="students.update_school_supplemental",
+            category="students",
+            title="Update School Supplemental",
+            method="POST",
+            path_template="/api/v5/UpdateSchoolSupplemental/{SchoolCode}/{StudentNumber}",
+            source_key="student_endpoints",
+            source_url=source_urls["student_endpoints"],
+            response_kind="object",
+            path_parameters=["SchoolCode", "StudentNumber"],
+        ),
+        manual_operation(
+            operation_id="grades.update_grades",
+            category="grades",
+            title="Update Student Grades",
+            method="POST",
+            path_template="/api/v5/schools/{SchoolCode}/grades",
+            source_key="student_grades_endpoints",
+            source_url=source_urls["student_grades_endpoints"],
+            response_kind="list",
+            path_parameters=["SchoolCode"],
+        ),
+    ]
+    existing = {operation.operation_id for operation in document.operations}
+    document.operations.extend(
+        operation for operation in manual if operation.operation_id not in existing
+    )
+
+
+def add_query_parameter(operation: ContractOperation, name: str) -> None:
+    """Attach one query parameter when it is not already present."""
+
+    if any(parameter.name == name for parameter in operation.query_parameters):
+        return
+    operation.query_parameters.append(
+        manual_parameter(name, location="query", required=False)
+    )
+
+
+def normalize_query_parameters(document: ContractDocument) -> None:
+    """Add documented cross-SDK query filters that the HTML parser misses."""
+
+    paged_paths = {
+        "/api/v5/schools/{SchoolCode}/gpas/{StudentID}",
+        "/api/v5/schools/{SchoolCode}/GraduationStatusSummary/{StudentID}",
+        "/api/v5/schools/{SchoolCode}/GraduationStatusSummary/grade/{GradeLevel}",
+        "/api/v5/schools/{SchoolCode}/Transcript/{StudentID}",
+        "/api/v5/schools/{SchoolCode}/students/{StudentID}",
+        "/api/v5/schools/{SchoolCode}/students/grade/{GradeLevel}",
+        "/api/v5/schools/{SchoolCode}/students/{StudentID}/extended",
+        "/api/v5/schools/{SchoolCode}/students/grade/{GradeLevel}/extended",
+        "/api/v5/schools/{SchoolCode}/StudentPictures/{StudentID}",
+    }
+    for operation in document.operations:
+        if operation.path_template in paged_paths:
+            add_query_parameter(operation, "StartingRecord")
+            add_query_parameter(operation, "EndingRecord")
+        if operation.path_template == "/api/v5/schools/{SchoolCode}/attendance/{StudentID}":
+            add_query_parameter(operation, "StartDate")
+            add_query_parameter(operation, "EndDate")
+        if operation.path_template == "/api/v5/schools/{SchoolCode}/students/{StudentID}/programs":
+            add_query_parameter(operation, "Code")
+
+
 def build_contract() -> ContractDocument:
     """Fetch upstream docs, parse them, and return a normalized contract."""
 
@@ -492,15 +861,20 @@ def build_contract() -> ContractDocument:
                     path_parameters=path_parameter_docs(
                         variant["path_template"], variant["description"], extra_lines
                     ),
-                    query_parameters=query_parameters,
+                    query_parameters=with_global_database_year(query_parameters),
                     field_docs=field_docs,
                     notes=notes,
                     errors=errors,
                     examples=examples,
                 )
-                document.operations.append(apply_overrides(operation, overrides))
+                operation = apply_overrides(operation, overrides)
+                if operation.operation_id in SKIPPED_OPERATION_IDS:
+                    continue
+                document.operations.append(operation)
     if meta_source is not None and meta_html is not None:
         document.request_defaults = build_request_defaults(meta_source, meta_html)
+    add_manual_operations(document)
+    normalize_query_parameters(document)
     return document
 
 

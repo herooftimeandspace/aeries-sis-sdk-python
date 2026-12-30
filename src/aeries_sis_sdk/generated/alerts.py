@@ -1,0 +1,30 @@
+"""Generated file.
+
+This file was created by `tools/generate_sdk.py` from the committed Aeries
+contract snapshot. Do not edit it by hand because the next generation run will
+replace it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+class AlertsNamespace:
+    """Generated namespace for the `alerts` Aeries API group."""
+
+    def __init__(self, client: Any) -> None:
+        """Store the parent client used to perform requests."""
+        self._client = client
+
+    def create_alerts(self, *, headers: Mapping[str, str] | None = None, database_year: str | int | None = None, timeout: float | None = None, extra_params: dict[str, Any] | None = None, json: Any = None) -> Any:
+        """Call the Aeries `Alerts` endpoint.
+
+        Security area: "Send Alerts" – Insert
+
+        """
+        path_params: dict[str, Any] = {}
+        params: dict[str, Any] = {}
+        if extra_params:
+            params.update(extra_params)
+        return self._client._call_operation("alerts.create_alerts", path_params=path_params, params=params, json=json, headers=headers, database_year=database_year, timeout=timeout)
